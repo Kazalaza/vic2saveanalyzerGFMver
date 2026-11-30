@@ -1,0 +1,72 @@
+/* ===== countries and military rankings ===== */
+.ct-dim{fill:var(--ink-dim)}.ct-ink{fill:var(--ink)}
+.ct-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:6px 0 18px}
+.ct-head .ct-flag{width:84px;height:56px;object-fit:cover;border:1px solid var(--rule);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.ct-flag.blank{display:inline-block}
+.ct-title{min-width:0;flex:1}
+.ct-title h2{margin:0;padding:0;border:0;font-size:30px;letter-spacing:.02em;text-transform:none}
+.ct-title .econ-sub{margin:2px 0 0}
+.ct-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ct-badge{font-size:12px;border:1px solid var(--rule);padding:2px 9px;color:var(--ink);background:rgba(8,25,44,.5)}
+.ct-badge.gp{background:var(--brass);color:var(--ground-deep);border-color:var(--gilt-lo);font-weight:600}
+.ct-badge.war{border-color:var(--minium);color:var(--minium)}
+.ct-jumps{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+.ct-link{font-size:12px;padding:3px 10px}
+.ct-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ct-tiles>div{border-bottom:1px solid var(--grid)}
+.ct-tiles .military-stat{font-size:26px}
+.ct-sub{font-size:12px;color:var(--ink-dim);margin-top:2px}
+.ct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;align-items:start;margin:4px 0 22px}
+.ct-grid .ib{max-width:none}
+.ct-grid .ibtitle{text-align:left;font-size:17px}
+.ct-barrow{display:grid;grid-template-columns:minmax(80px,38%) 1fr auto;gap:8px;align-items:center;font-size:12.5px;padding:2px 0}
+.ct-bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-bt{display:block;height:10px;background:rgba(0,0,0,.28);border:1px solid var(--grid)}
+.ct-bt i{display:block;height:100%}
+.ct-bv{font-family:'IBM Plex Mono',monospace;color:var(--ink-dim);white-space:nowrap;text-align:right}
+.ct-list{margin:4px 0 8px;padding-left:18px;font-size:13px}
+.ct-list li{margin:2px 0}
+.ct-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ct-h2{border:0;margin:6px 0 0}
+.ct-nomargin{margin-top:2px}
+.ct-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin:12px 0}
+.ct-chart{max-width:none}
+.ct-chart .ibtitle{text-align:left;font-size:15px;padding:9px 14px}
+.ct-svg{display:block;width:100%;height:auto}
+.ct-axis{stroke:var(--grid);stroke-width:1}
+.ct-now{stroke:var(--ink-dim);stroke-width:1;stroke-dasharray:3 3}
+.ct-hit{cursor:pointer}.ct-hit:hover{fill:rgba(255,255,255,.08)}
+.ct-pad{padding:10px 14px}
+.ct-grid .tablewrap{max-height:none;margin:6px 0}
+.mini-wars td{white-space:normal;font-size:12px}
+.mk-h{margin:14px 0 6px;font-size:13px;color:var(--brass);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.mk-flag .military-flag{width:24px;height:16px}
+.mk-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 8px;border:1px solid var(--grid)}
+.mk-chip i{width:11px;height:11px;border:1px solid rgba(0,0,0,.4)}
+.mk-meter{display:inline-block;width:46px;height:8px;margin-right:8px;background:rgba(0,0,0,.3);border:1px solid var(--grid);vertical-align:middle}
+.mk-meter i{display:block;height:100%;background:var(--brass)}
+.mk-tech th,.mk-tech td{white-space:nowrap}
+.mk-tech td.mk-unlock{white-space:normal;font-size:12px;max-width:260px}
+.mk-total td{border-top:2px solid var(--rule);font-weight:600}
+.mk-best{color:var(--brass);font-weight:600}
+.mk-yes{color:var(--brass)}.mk-no{color:var(--ink-dim);opacity:.5}
+.mk-group td{background:rgba(8,25,44,.7);color:var(--brass);font-weight:600;letter-spacing:.04em}
+.mk-views{margin-bottom:10px}
+#mkrank[hidden],#mkcmd[hidden],#mktech[hidden]{display:none}
+#cmdetail .military-country-page{margin-top:20px}
+#rktable .econ-wrap,#cmtable .econ-wrap{max-height:620px}
+.segments[hidden]{display:none}
+.mk-strip .military-stat{font-size:22px;line-height:1.25;margin-top:2px}
+#rktable th:nth-child(2),#rktable td:nth-child(2){width:24%}
+#cmtable th:nth-child(2),#cmtable td:nth-child(2){width:17%;white-space:nowrap}
+#cmtable th:nth-child(3),#cmtable td:nth-child(3){width:20%}
+#rktable td:first-child,#cmtable td:first-child{color:var(--ink-dim)}
+#cmdetail .strength-ledger td,#cmdetail .strength-ledger th{white-space:normal;overflow:visible;text-overflow:clip;vertical-align:top}
+#cmdetail .strength-ledger td.num,#cmdetail .strength-ledger th.num{white-space:nowrap}
+#cmdetail th:nth-child(2),#cmdetail td:nth-child(2){width:22%}
+#cmdetail th:nth-child(4),#cmdetail td:nth-child(4){width:24%}
+.ct-tagbtn,html.classic .ct-tagbtn{border:0;background:none;box-shadow:none;padding:0;margin:0;color:var(--brass);text-decoration:underline;font:inherit;cursor:pointer;text-align:left}
+.ct-tagbtn:hover{color:var(--gilt-hi)}
+html.classic .ct-tagbtn{color:#000080}
+.ct-grid .econ-ledger,.ct-grid .tablewrap>table.econ-ledger{min-width:0;width:100%}
+.mk-matrix thead th{white-space:normal;vertical-align:bottom}

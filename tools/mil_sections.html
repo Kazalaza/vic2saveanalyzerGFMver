@@ -1,0 +1,48 @@
+    <section id="mkrank" hidden>
+      <div class="ledger-heading"><div><p class="tb-label">War Office · comparative returns</p>
+      <h2>Military rankings</h2></div></div>
+      <div class="controls ledger-toolbar">
+        <label class="tb-label" for="rksave" style="margin:0">Save</label><select id="rksave"></select>
+        <div class="segments" id="rkbranch" role="group" aria-label="Branch">
+          <button type="button" data-b="army" aria-pressed="true">Army</button><button type="button" data-b="navy" aria-pressed="false">Navy</button></div>
+        <div class="segments" id="rkchart" role="group" aria-label="Chart">
+          <button type="button" data-c="bars" aria-pressed="true">Ranking</button><button type="button" data-c="comp" aria-pressed="false">By unit type</button></div>
+        <select id="rkmetric" aria-label="Figure charted" title="Figure charted"></select>
+        <div class="segments" id="rkshare" role="group" aria-label="Composition shown as" hidden>
+          <button type="button" data-s="count" aria-pressed="true">Count</button><button type="button" data-s="share" aria-pressed="false">Share</button></div>
+        <input type="search" id="rkfind" class="selsearch" style="width:200px" placeholder="filter the table" aria-label="filter the table by nation">
+      </div>
+      <div class="military-strength-strip econ-strip mk-strip" id="rkstrip"></div>
+      <figure><svg id="rkchartsvg" viewBox="0 0 1000 420" role="img" aria-label="Ranking of nations by military strength"></svg>
+        <div class="stackwrap mk-legend" id="rklegend"></div></figure>
+      <p class="note" id="rknote"></p>
+      <div id="rktable"></div>
+      <p class="note" id="rkfoot"></p>
+    </section>
+    <section id="mkcmd" hidden>
+      <div class="ledger-heading"><div><p class="tb-label">War Office · officers</p>
+      <h2>Commanders</h2></div></div>
+      <div class="controls ledger-toolbar">
+        <label class="tb-label" for="cmsave" style="margin:0">Save</label><select id="cmsave"></select>
+        <div class="segments" id="cmbranch" role="group" aria-label="Branch">
+          <button type="button" data-b="land" aria-pressed="true">Generals</button><button type="button" data-b="sea" aria-pressed="false">Admirals</button></div>
+        <select id="cmtag" aria-label="Nation" title="Nation"></select>
+        <input type="search" id="cmfind" class="selsearch" style="width:200px" placeholder="search by name" aria-label="search commanders by name">
+      </div>
+      <div class="military-strength-strip econ-strip mk-strip" id="cmstrip"></div>
+      <div id="cmtable"></div>
+      <div id="cmdetail"></div>
+      <p class="note" id="cmfoot"></p>
+    </section>
+    <section id="mktech" hidden>
+      <div class="ledger-heading"><div><p class="tb-label">War Office · doctrine and arms</p>
+      <h2>Military technology</h2></div></div>
+      <div class="controls ledger-toolbar">
+        <label class="tb-label" for="tcsave" style="margin:0">Save</label><select id="tcsave"></select>
+        <div class="segments" id="tcbranch" role="group" aria-label="Branch">
+          <button type="button" data-b="army" aria-pressed="true">Army</button><button type="button" data-b="navy" aria-pressed="false">Navy</button></div>
+        <span id="pick-mktech"></span>
+      </div>
+      <div id="tcsummary"></div>
+      <div id="tcmatrix"></div>
+    </section>
