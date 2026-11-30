@@ -251,7 +251,7 @@ svg{display:block;width:100%;height:auto}
 .map-inspection{position:absolute;z-index:2;left:14px;top:86px;max-width:min(580px,calc(100% - 360px))}
 .map-inspection>summary{width:fit-content;background:rgba(30,15,23,.78);padding:5px 9px;font-size:11px;cursor:pointer;color:var(--ink-dim)}
 .map-inspection .readout{background:rgba(30,15,23,.86);max-height:220px;overflow:auto;font-size:11px}
-.gpstrip{right:14px;top:14px;width:304px;max-height:calc(100% - 28px);overflow:auto}
+.gpstrip{right:14px;top:14px;width:304px;max-height:calc(100% - 28px - var(--legend-h,0px));overflow:auto}
 .gpstrip[hidden]{display:none}
 .gpstrip>summary{font-family:'Playfair Display',Georgia,serif;font-size:17px}
 .gpstrip[open]>summary{padding-bottom:4px}
@@ -718,6 +718,11 @@ table.mini.fitmini th,table.mini.fitmini td{white-space:normal;
 .econ-ledger th:not(.num) button{text-align:left}
 .strength-ledger.econ-ledger>thead>tr>th:first-child{width:auto}
 #econtable td:first-child{color:var(--ink-dim)}
+#econmetric{max-width:220px}
+.econ-how{margin:2px 2px 10px;font-size:13px;color:var(--ink-dim)}
+.econ-how>summary{cursor:pointer;color:var(--brass);width:max-content}
+.econ-how>div{margin-top:6px;max-width:78ch;line-height:1.5}
+.econ-how b{color:var(--ink)}
 .econ-ledger th[draggable="true"]{cursor:grab}
 .econ-ledger th.drop-target{box-shadow:inset 3px 0 0 var(--brass)}
 .econ-ledger tr.econ-world td{background:rgba(231,196,100,.1);color:var(--brass);font-weight:500;border-bottom:1px solid var(--rule)}
@@ -753,6 +758,78 @@ table.mini.fitmini th,table.mini.fitmini td{white-space:normal;
 .econ-pieleg .v{margin-left:auto;font-family:'IBM Plex Mono',monospace;opacity:.85;white-space:nowrap}
 .econ-pienote{font-size:12px;color:var(--ink-dim);margin:2px 0 0}
 .econ-history .chart-toolbar{margin-bottom:8px}
+/* ===== countries and military rankings ===== */
+.ct-dim{fill:var(--ink-dim)}.ct-ink{fill:var(--ink)}
+.ct-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:6px 0 18px}
+.ct-head .ct-flag{width:84px;height:56px;object-fit:cover;border:1px solid var(--rule);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.ct-flag.blank{display:inline-block}
+.ct-title{min-width:0;flex:1}
+.ct-title h2{margin:0;padding:0;border:0;font-size:30px;letter-spacing:.02em;text-transform:none}
+.ct-title .econ-sub{margin:2px 0 0}
+.ct-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ct-badge{font-size:12px;border:1px solid var(--rule);padding:2px 9px;color:var(--ink);background:rgba(8,25,44,.5)}
+.ct-badge.gp{background:var(--brass);color:var(--ground-deep);border-color:var(--gilt-lo);font-weight:600}
+.ct-badge.war{border-color:var(--minium);color:var(--minium)}
+.ct-jumps{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+.ct-link{font-size:12px;padding:3px 10px}
+.ct-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ct-tiles>div{border-bottom:1px solid var(--grid)}
+.ct-tiles .military-stat{font-size:26px}
+.ct-sub{font-size:12px;color:var(--ink-dim);margin-top:2px}
+.ct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;align-items:start;margin:4px 0 22px}
+.ct-grid .ib{max-width:none}
+.ct-grid .ibtitle{text-align:left;font-size:17px}
+.ct-barrow{display:grid;grid-template-columns:minmax(80px,38%) 1fr auto;gap:8px;align-items:center;font-size:12.5px;padding:2px 0}
+.ct-bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-bt{display:block;height:10px;background:rgba(0,0,0,.28);border:1px solid var(--grid)}
+.ct-bt i{display:block;height:100%}
+.ct-bv{font-family:'IBM Plex Mono',monospace;color:var(--ink-dim);white-space:nowrap;text-align:right}
+.ct-list{margin:4px 0 8px;padding-left:18px;font-size:13px}
+.ct-list li{margin:2px 0}
+.ct-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ct-h2{border:0;margin:6px 0 0}
+.ct-nomargin{margin-top:2px}
+.ct-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin:12px 0}
+.ct-chart{max-width:none}
+.ct-chart .ibtitle{text-align:left;font-size:15px;padding:9px 14px}
+.ct-svg{display:block;width:100%;height:auto}
+.ct-axis{stroke:var(--grid);stroke-width:1}
+.ct-now{stroke:var(--ink-dim);stroke-width:1;stroke-dasharray:3 3}
+.ct-hit{cursor:pointer}.ct-hit:hover{fill:rgba(255,255,255,.08)}
+.ct-pad{padding:10px 14px}
+.ct-grid .tablewrap{max-height:none;margin:6px 0}
+.mini-wars td{white-space:normal;font-size:12px}
+.mk-h{margin:14px 0 6px;font-size:13px;color:var(--brass);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.mk-flag .military-flag{width:24px;height:16px}
+.mk-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 8px;border:1px solid var(--grid)}
+.mk-chip i{width:11px;height:11px;border:1px solid rgba(0,0,0,.4)}
+.mk-meter{display:inline-block;width:46px;height:8px;margin-right:8px;background:rgba(0,0,0,.3);border:1px solid var(--grid);vertical-align:middle}
+.mk-meter i{display:block;height:100%;background:var(--brass)}
+.mk-tech th,.mk-tech td{white-space:nowrap}
+.mk-tech td.mk-unlock{white-space:normal;font-size:12px;max-width:260px}
+.mk-total td{border-top:2px solid var(--rule);font-weight:600}
+.mk-best{color:var(--brass);font-weight:600}
+.mk-yes{color:var(--brass)}.mk-no{color:var(--ink-dim);opacity:.5}
+.mk-group td{background:rgba(8,25,44,.7);color:var(--brass);font-weight:600;letter-spacing:.04em}
+.mk-views{margin-bottom:10px}
+#mkrank[hidden],#mkcmd[hidden],#mktech[hidden]{display:none}
+#cmdetail .military-country-page{margin-top:20px}
+#rktable .econ-wrap,#cmtable .econ-wrap{max-height:620px}
+.segments[hidden]{display:none}
+.mk-strip .military-stat{font-size:22px;line-height:1.25;margin-top:2px}
+#rktable th:nth-child(2),#rktable td:nth-child(2){width:24%}
+#cmtable th:nth-child(2),#cmtable td:nth-child(2){width:17%;white-space:nowrap}
+#cmtable th:nth-child(3),#cmtable td:nth-child(3){width:20%}
+#rktable td:first-child,#cmtable td:first-child{color:var(--ink-dim)}
+#cmdetail .strength-ledger td,#cmdetail .strength-ledger th{white-space:normal;overflow:visible;text-overflow:clip;vertical-align:top}
+#cmdetail .strength-ledger td.num,#cmdetail .strength-ledger th.num{white-space:nowrap}
+#cmdetail th:nth-child(2),#cmdetail td:nth-child(2){width:22%}
+#cmdetail th:nth-child(4),#cmdetail td:nth-child(4){width:24%}
+.ct-tagbtn,html.classic .ct-tagbtn{border:0;background:none;box-shadow:none;padding:0;margin:0;color:var(--brass);text-decoration:underline;font:inherit;cursor:pointer;text-align:left}
+.ct-tagbtn:hover{color:var(--gilt-hi)}
+html.classic .ct-tagbtn{color:#000080}
+.ct-grid .econ-ledger,.ct-grid .tablewrap>table.econ-ledger{min-width:0;width:100%}
+.mk-matrix thead th{white-space:normal;vertical-align:bottom}
 .econ-bar,.econ-slice{cursor:pointer}
 .econ-bar:hover text,.econ-bar:focus-visible text{fill:var(--brass)}
 .econ-slice:hover,.econ-slice:focus-visible{stroke:var(--brass);stroke-width:2.5}
@@ -1016,6 +1093,7 @@ html.classic .wtctl button{background:#C0C0C0}
 html.classic .map-overlay h2,html.classic .map-overlay .ibtitle{color:#fff}
 html.classic .groupcell{background:#DFDFDF !important}
 html.classic .tab-count,html.classic .badge{background:#000080;color:#fff}
+
 </style>
 <script>try{if(localStorage.getItem('classicLook')==='1')document.documentElement.classList.add('classic');}catch(e){}</script>
 </head>
@@ -1031,6 +1109,7 @@ html.classic .tab-count,html.classic .badge{background:#000080;color:#fff}
 
   <div class="tabs" role="tablist" aria-label="Views">
     <button class="tab" role="tab" id="tab-nations" aria-controls="panel-nations" aria-selected="true">World</button>
+    <button class="tab" role="tab" id="tab-country" aria-controls="panel-country" aria-selected="false">Countries</button>
     <button class="tab" role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false">Compare</button>
     <button class="tab" role="tab" id="tab-pops" aria-controls="panel-pops" aria-selected="false">Population</button>
     <button class="tab" role="tab" id="tab-military" aria-controls="panel-military" aria-selected="false">Military</button>
@@ -1150,8 +1229,33 @@ html.classic .tab-count,html.classic .badge{background:#000080;color:#fff}
 
   </div>
 
+  <!-- ============ COUNTRIES ============ -->
+  <div role="tabpanel" id="panel-country" aria-labelledby="tab-country" hidden>
+    <section id="ct-section">
+      <div class="ledger-heading"><div><p class="tb-label">Country dossier</p>
+      <h2>Countries &middot; <span id="ctwho"></span></h2></div></div>
+      <div class="controls ledger-toolbar">
+        <label class="tb-label" for="cttag" style="margin:0">Nation</label>
+        <select id="cttag"></select>
+        <label class="tb-label" for="ctsave" style="margin:0">Save</label>
+        <button id="ctprev" type="button" aria-label="Previous save" title="Previous save">&#9664;</button>
+        <select id="ctsave"></select>
+        <button id="ctnext" type="button" aria-label="Next save" title="Next save">&#9654;</button>
+      </div>
+      <div id="ctpage"></div>
+    </section>
+  </div>
+
   <!-- ============ MILITARY ============ -->
   <div role="tabpanel" id="panel-military" aria-labelledby="tab-military" hidden>
+    <div class="controls mk-views" id="mkviews" role="group" aria-label="Military views">
+      <div class="segments">
+        <button type="button" data-v="ledger" aria-pressed="true">Establishment</button>
+        <button type="button" data-v="rank" aria-pressed="false">Rankings</button>
+        <button type="button" data-v="cmd" aria-pressed="false">Commanders</button>
+        <button type="button" data-v="tech" aria-pressed="false">Technology</button>
+      </div>
+    </div>
     <section id="miloverview">
       <div class="ledger-heading"><div><p class="tb-label">War Office · strength return</p>
       <h2>Military establishment</h2></div><button id="mil-compare">Head-to-head →</button></div>
@@ -1175,6 +1279,54 @@ html.classic .tab-count,html.classic .badge{background:#000080;color:#fff}
       </div>
       </div>
       <div id="military-country" hidden></div>
+    </section>
+    <section id="mkrank" hidden>
+      <div class="ledger-heading"><div><p class="tb-label">War Office · comparative returns</p>
+      <h2>Military rankings</h2></div></div>
+      <div class="controls ledger-toolbar">
+        <label class="tb-label" for="rksave" style="margin:0">Save</label><select id="rksave"></select>
+        <div class="segments" id="rkbranch" role="group" aria-label="Branch">
+          <button type="button" data-b="army" aria-pressed="true">Army</button><button type="button" data-b="navy" aria-pressed="false">Navy</button></div>
+        <div class="segments" id="rkchart" role="group" aria-label="Chart">
+          <button type="button" data-c="bars" aria-pressed="true">Ranking</button><button type="button" data-c="comp" aria-pressed="false">By unit type</button></div>
+        <select id="rkmetric" aria-label="Figure charted" title="Figure charted"></select>
+        <div class="segments" id="rkshare" role="group" aria-label="Composition shown as" hidden>
+          <button type="button" data-s="count" aria-pressed="true">Count</button><button type="button" data-s="share" aria-pressed="false">Share</button></div>
+        <input type="search" id="rkfind" class="selsearch" style="width:200px" placeholder="filter the table" aria-label="filter the table by nation">
+      </div>
+      <div class="military-strength-strip econ-strip mk-strip" id="rkstrip"></div>
+      <figure><svg id="rkchartsvg" viewBox="0 0 1000 420" role="img" aria-label="Ranking of nations by military strength"></svg>
+        <div class="stackwrap mk-legend" id="rklegend"></div></figure>
+      <p class="note" id="rknote"></p>
+      <div id="rktable"></div>
+      <p class="note" id="rkfoot"></p>
+    </section>
+    <section id="mkcmd" hidden>
+      <div class="ledger-heading"><div><p class="tb-label">War Office · officers</p>
+      <h2>Commanders</h2></div></div>
+      <div class="controls ledger-toolbar">
+        <label class="tb-label" for="cmsave" style="margin:0">Save</label><select id="cmsave"></select>
+        <div class="segments" id="cmbranch" role="group" aria-label="Branch">
+          <button type="button" data-b="land" aria-pressed="true">Generals</button><button type="button" data-b="sea" aria-pressed="false">Admirals</button></div>
+        <select id="cmtag" aria-label="Nation" title="Nation"></select>
+        <input type="search" id="cmfind" class="selsearch" style="width:200px" placeholder="search by name" aria-label="search commanders by name">
+      </div>
+      <div class="military-strength-strip econ-strip mk-strip" id="cmstrip"></div>
+      <div id="cmtable"></div>
+      <div id="cmdetail"></div>
+      <p class="note" id="cmfoot"></p>
+    </section>
+    <section id="mktech" hidden>
+      <div class="ledger-heading"><div><p class="tb-label">War Office · doctrine and arms</p>
+      <h2>Military technology</h2></div></div>
+      <div class="controls ledger-toolbar">
+        <label class="tb-label" for="tcsave" style="margin:0">Save</label><select id="tcsave"></select>
+        <div class="segments" id="tcbranch" role="group" aria-label="Branch">
+          <button type="button" data-b="army" aria-pressed="true">Army</button><button type="button" data-b="navy" aria-pressed="false">Navy</button></div>
+        <span id="pick-mktech"></span>
+      </div>
+      <div id="tcsummary"></div>
+      <div id="tcmatrix"></div>
     </section>
   </div>
 
@@ -1260,7 +1412,8 @@ html.classic .tab-count,html.classic .badge{background:#000080;color:#fff}
               <button id="popgray" aria-pressed="false" title="Paint every other country in plain grey, so only this country stands out">Gray out others</button>
               <button id="popvalues" aria-pressed="true" title="Write each state's figure on the map when colouring by a statistic">Values</button>
               <select id="poplayer" aria-label="Colour the map by" title="Colour the map by a statistic, province by province"><option value="">Nation colours</option></select>
-              <button id="poplayerscope" aria-pressed="true" title="Scale the layer's colours to this country's own provinces, so a small country is not all one colour next to the whole world">Country scale</button></div>
+              <button id="poplayerscope" aria-pressed="true" title="Scale the layer's colours to this country's own provinces, so a small country is not all one colour next to the whole world">Country scale</button>
+              <button id="popexport" title="Save a styled picture of this view as a PNG: the map on a poster with a title, shallows round the coast and a halo round the country, with the names and shading you have switched on">Export map</button></div>
             <div id="popmapbox" class="popmapbox">
               <canvas id="popcountrymap" class="popatlas" role="img" aria-label="Selected country; scroll to zoom, drag to move, click a state for population and literacy"></canvas>
               <div class="popviewbtns" role="group" aria-label="Map view">
@@ -1303,7 +1456,8 @@ html.classic .tab-count,html.classic .badge{background:#000080;color:#fff}
           <button type="button" data-mode="goods" aria-pressed="false">Goods</button>
         </div>
       </div>
-      <p class="note">Countries ranked by share of world output &mdash; the factory and RGO income of their provinces over the world total, the report&rsquo;s stand-in for GDP &mdash; with output per capita as the stand-in for GDP per capita. Click a heading to sort, drag a heading to move its column, click a row to open it.</p>
+      <p class="note" id="econnote"></p>
+      <details class="econ-how" id="econhow"><summary>How the dollars are estimated</summary><div id="econhowbody"></div></details>
       <div id="econ-browse">
         <div class="controls ledger-toolbar">
           <label for="econsave">Save</label><select id="econsave"></select>
@@ -1316,6 +1470,16 @@ html.classic .tab-count,html.classic .badge{background:#000080;color:#fff}
               <button type="button" data-view="table" aria-pressed="true">Table</button>
               <button type="button" data-view="bars" aria-pressed="false">Bars</button>
               <button type="button" data-view="pie" aria-pressed="false">Pie</button>
+            </span>
+            <select id="econmetric" aria-label="What the chart shows" hidden></select>
+            <span class="segments" id="econunits" role="group" aria-label="Units">
+              <button type="button" data-unit="usd" aria-pressed="true" title="Estimated GDP in 1990 international dollars">Dollars</button>
+              <button type="button" data-unit="game" aria-pressed="false" title="The game's own output figures">Game units</button>
+            </span>
+            <span class="segments" id="econlabels" role="group" aria-label="Chart labels" hidden>
+              <button type="button" data-labels="both" aria-pressed="true" title="Amount and share">Both</button>
+              <button type="button" data-labels="amount" aria-pressed="false">Amount</button>
+              <button type="button" data-labels="pct" aria-pressed="false">Share</button>
             </span>
           </span>
         </div>
@@ -1335,6 +1499,7 @@ html.classic .tab-count,html.classic .badge{background:#000080;color:#fff}
       <div id="econ-detail" hidden></div>
     </section>
   </div>
+
 
   <div role="tabpanel" id="panel-market" aria-labelledby="tab-market" hidden>
     <section>
@@ -1475,7 +1640,25 @@ const POP_SCALE = 4;
 const POP_KEYS = ['total_pop', 'pop_noncolonial', 'accepted_pop', 'primary_culture_pop',
   'pop_gain', 'accepted_gain', 'pop_poor', 'pop_middle', 'pop_rich',
   'life_unmet', 'starving', 'mobilization_pool', 'soldiers_noncolonial'];
+/* Some of the mod's names reach the report read a byte to a character (latin-1), but the game writes them in
+   Windows-1252, where 0x80-0x9F are letters and quotes (the s with a caron is 0x9A) rather than the control codes
+   latin-1 makes of them. Those draw as nothing, so every such character is put back as the one it stands for. */
+const CP1252_HI = {0x80: '€', 0x82: '‚', 0x83: 'ƒ', 0x84: '„', 0x85: '…', 0x86: '†', 0x87: '‡', 0x88: 'ˆ', 0x89: '‰', 0x8a: 'Š', 0x8b: '‹',
+  0x8c: 'Œ', 0x8e: 'Ž', 0x91: '‘', 0x92: '’', 0x93: '“', 0x94: '”', 0x95: '•', 0x96: '–', 0x97: '—', 0x98: '˜', 0x99: '™',
+  0x9a: 'š', 0x9b: '›', 0x9c: 'œ', 0x9e: 'ž', 0x9f: 'Ÿ'};
+const C1_ONE = /[\u0080-\u009f]/, C1_ALL = /[\u0080-\u009f]/g;
+const repairC1 = t => t.replace(C1_ALL, c => CP1252_HI[c.charCodeAt(0)] || c);
+function repairText(o) {
+  const arr = Array.isArray(o);
+  if (arr && o.length && typeof o[0] === 'number' && typeof o[o.length - 1] === 'number') return;      // a column of figures
+  for (const k in o) {
+    const v = o[k];
+    if (typeof v === 'string') { if (C1_ONE.test(v)) o[k] = repairC1(v); }
+    else if (v && typeof v === 'object') repairText(v);
+  }
+}
 const DATA = PACKED_URL ? await unpackFrom(PACKED_URL) : await unpack(PACKED);
+repairText(DATA);
 if (STATE_CHUNKS.length && DATA.map) DATA.map.populationStateChunks = STATE_CHUNKS;
 // Workers pack self-contained state snapshots. Restore the same records the
 // views have always read, with a bounded number of inflaters alive at once.
@@ -1628,7 +1811,7 @@ const W = 1000, H = 460, M = {t: 20, r: 58, b: 40, l: 80};
    across all of them. A nation's name and flag follow it (Russia, then the Soviet Union), so the date
    a nation is shown at is the one its page is open on rather than the last one in the report. */
 const VIEW_SAVE_SELECTS = {'tab-nations': 'mapsave', 'tab-pops': 'popsave', 'tab-military': 'milsave',
-  'tab-tech': 'techsave', 'tab-economy': 'econsave', 'tab-market': 'prodsave'};
+  'tab-tech': 'techsave', 'tab-economy': 'econsave', 'tab-market': 'prodsave', 'tab-country': 'ctsave'};
 function viewSave() {
   const tab = document.querySelector('.tab[aria-selected="true"]');
   const sel = tab && VIEW_SAVE_SELECTS[tab.id] && document.getElementById(VIEW_SAVE_SELECTS[tab.id]);
@@ -2285,6 +2468,88 @@ function renderTable(table, cols, rows, state, onRow) {
 
 /* =============== shared bits =============== */
 const years = DATA.years;
+/* ---- Economy figures shared by the Economy tab and the map layers: one row per nation per save, and the dollar estimate ---- */
+const ECON_PEOPLE = 4 / POP_SCALE;          // people per series pop unit, as the scanner's per-capita uses
+const econSer = (tag, key, i) => {
+  const c = (DATA.series[tag] || {})[key];
+  const v = c ? c[i] : null;
+  return typeof v === 'number' ? v : null;
+};
+/* Dollars. Victoria II has no money that compares with a real economy, so the report builds an estimate in
+   1990 international dollars, the unit economic historians use to set one era beside another:
+     world GDP per person for the year (Maddison's long-run series, interpolated between his benchmark years)
+       = a floor every person gets (subsistence farming, services, all that the game does not simulate)
+       + the rest, shared out by each nation's part of the world's factory and RGO output.
+   So a nation with no industry still has people who eat, and one with a great deal has its share of the surplus. */
+const ECON_WORLD_PC = [[1000, 450], [1500, 566], [1600, 596], [1700, 616], [1820, 667], [1870, 873], [1913, 1526], [1950, 2113]];
+const ECON_FLOOR = 400;
+function econWorldPc(year) {
+  const a = ECON_WORLD_PC, last = a.length - 1;
+  if (!(year > a[0][0])) return a[0][1];
+  let i = 1; while (i < last && year > a[i][0]) i++;
+  const [y0, v0] = a[i - 1], [y1, v1] = a[i];
+  return v0 * Math.pow(v1 / v0, (year - y0) / (y1 - y0));     // steady growth between benchmarks; the last stretch's pace after 1950
+}
+const econMoney = v => {
+  const a = Math.abs(v);
+  return (v < 0 ? '−$' : '$') + (a >= 1e12 ? (a / 1e12).toFixed(2) + 'tn' : fmtCount(a));
+};
+const econMoneyPc = v => '$' + Math.round(v).toLocaleString('en-US');
+
+/* One row per nation that exists at the save, ranked by output, plus a world row. */
+const econRowCache = new Map();
+function econData(date) {
+  if (econRowCache.has(date)) return econRowCache.get(date);
+  const i = DATA.dates.indexOf(date);
+  const rows = [];
+  for (const tag of DATA.tags) {
+    const output = econSer(tag, 'output', i);
+    if (output == null) continue;
+    const pop = econSer(tag, 'total_pop', i) || 0;
+    const provinces = econSer(tag, 'provinces', i) || 0;
+    if (!(output > 0) && !(provinces > 0) && !(pop > 0)) continue;
+    rows.push({
+      tag, name: nameOf(tag), output,
+      factory: econSer(tag, 'factory_output', i) || 0,
+      rgo: econSer(tag, 'rgo_output', i) || 0,
+      artisan: econSer(tag, 'artisan_output', i) || 0,
+      pc: econSer(tag, 'output_per_capita', i) || 0,
+      pop, treasury: econSer(tag, 'treasury', i) || 0,
+      income: econSer(tag, 'income', i) || 0, expenses: econSer(tag, 'expenses', i) || 0,
+      balance: econSer(tag, 'balance', i) || 0,
+      literacy: econSer(tag, 'avg_literacy', i),
+      prestige: econSer(tag, 'prestige', i) || 0, techs: econSer(tag, 'techs', i) || 0,
+      factories: econSer(tag, 'factory_count', i) || 0,
+      brigades: econSer(tag, 'brigades', i) || 0, ships: econSer(tag, 'ships', i) || 0,
+    });
+  }
+  rows.sort((a, b) => b.output - a.output || a.name.localeCompare(b.name));
+  const world = {tag: null, name: 'World', rank: null, share: 100, literacy: null, prestige: null, techs: null};
+  for (const k of ['output', 'factory', 'rgo', 'artisan', 'pop', 'treasury', 'income', 'expenses',
+                   'balance', 'factories', 'brigades', 'ships'])
+    world[k] = rows.reduce((s, r) => s + r[k], 0);
+  const people = world.pop * ECON_PEOPLE;
+  world.pc = people > 0 ? world.output / people : 0;
+  // the dollar estimate (see the note above ECON_WORLD_PC)
+  const yr = Number(DATA.years[i]) || parseInt(date, 10) || 1836;
+  const wpc = econWorldPc(yr), floor = Math.min(ECON_FLOOR, wpc * 0.7);
+  const k = world.output > 0 ? (wpc - floor) * people / world.output : 0;       // dollars for each unit of game output
+  const usd = r => {
+    const p = r.pop * ECON_PEOPLE;
+    r.gdpO = floor * p; r.gdpF = k * r.factory; r.gdpR = k * r.rgo; r.gdpA = k * r.artisan;
+    r.gdp = r.gdpO + k * r.output; r.gdppc = p > 0 ? r.gdp / p : 0;
+  };
+  rows.forEach(usd); usd(world);
+  rows.forEach(r => { r.gdpShare = world.gdp > 0 ? r.gdp / world.gdp * 100 : 0; });
+  world.gdpShare = 100;
+  const lp = rows.reduce((s, r) => s + (r.literacy == null ? 0 : r.pop), 0);
+  world.literacy = lp > 0 ? rows.reduce((s, r) => s + (r.literacy == null ? 0 : r.literacy * r.pop), 0) / lp : null;
+  rows.forEach((r, k) => { r.rank = k + 1; r.share = world.output > 0 ? r.output / world.output * 100 : 0; });
+  const out = {rows, world, k, floor, wpc, year: yr, byTag: new Map(rows.map(r => [r.tag, r]))};
+  econRowCache.set(date, out);
+  return out;
+}
+
 const xMin = Math.min(...years), xMax = Math.max(...years);
 const xOfSave = y => M.l + (xMax === xMin ? 0 : (y - xMin) / (xMax - xMin)) * (W - M.l - M.r);
 /* Vertical rules at round years, evenly spaced.
@@ -3435,7 +3700,9 @@ function militaryDossier(row, branch, sections, note) {
   };
   const name = document.createElement('h2'); name.textContent = row.name; name.style.color = colourFor(row.tag);
   const stamp = document.createElement('span'); stamp.className = 'note'; stamp.textContent = date;
-  header.append(back,nationFlag(row.tag),name,stamp);
+  const pageBtn = document.createElement('button'); pageBtn.type = 'button'; pageBtn.textContent = 'Country page →';
+  pageBtn.onclick = () => openCountry(row.tag, date);
+  header.append(back,nationFlag(row.tag),name,stamp,pageBtn);
   const strip = document.createElement('div'); strip.className = 'military-strength-strip';
   const metrics = branch === 'army'
     ? [['Fielded brigades',row.brigades],['Professional',row.regular_brigades],['Mobilized',row.mobilized_brigades],['Unbuilt capacity',row.cap_headroom],['Total potential · est.',row.total_military_potential]]
@@ -4443,6 +4710,12 @@ let mapRampName = 'rg', mapShowValues = true;
 function mapRampStops() { return MAP_RAMPS[mapRampName] || MAP_RAMPS.rg; }
 const MAP_LAYERS = [
   {key: 'total_pop', label: 'Population', scale: 'log', kind: 'count'},
+  // What a nation made, from the Economy tab: the dollar estimate, and the game's own output beside it
+  {key: 'e:gdp', label: 'GDP (estimated, 1990 $)', scale: 'log', kind: 'usd'},
+  {key: 'e:gdppc', label: 'GDP per capita (estimated, 1990 $)', scale: 'lin', kind: 'usdpc'},
+  {key: 'e:share', label: 'Share of world GDP (estimated)', scale: 'log', kind: 'share'},
+  {key: 'e:output', label: 'Output (game units)', scale: 'log', kind: 'count'},
+  {key: 'e:pc', label: 'Output per capita (game units)', scale: 'lin', kind: 'num3'},
   {key: 'avg_literacy', label: 'Literacy', scale: 'lin', kind: 'pct'},
   {key: 'accepted_pct', label: 'Accepted-culture share', scale: 'lin', kind: 'pct'},
   {key: 'avg_consciousness', label: 'Consciousness', scale: 'lin', kind: 'num'},
@@ -4799,7 +5072,9 @@ function mapRamp(t) {
   const a = R[i], b = R[i + 1];
   return [0, 1, 2].map(k => Math.round(a[k] + (b[k] - a[k]) * f));
 }
+const MAP_ECON_KEY = {'e:gdp': 'gdp', 'e:gdppc': 'gdppc', 'e:share': 'gdpShare', 'e:output': 'output', 'e:pc': 'pc'};
 function mapLayerValue(tag, date, key) {
+  if (MAP_ECON_KEY[key]) { const r = econData(date).byTag.get(tag); return r && Number.isFinite(r[MAP_ECON_KEY[key]]) ? r[MAP_ECON_KEY[key]] : null; }
   const f = ((DATA.facts || {})[date] || {})[tag];
   if (f && typeof f[key] === 'number') return f[key];
   const col = ((DATA.series || {})[tag] || {})[key];
@@ -4848,6 +5123,10 @@ function mapLayerInfo(date, key) {
 function mapLayerFormat(L, v) {
   if (L.def.kind === 'pct') return (L.fraction ? v * 100 : v).toFixed(1) + '%';
   if (L.def.kind === 'num') return v.toFixed(2);
+  if (L.def.kind === 'num3') return v.toFixed(3);
+  if (L.def.kind === 'usd') return econMoney(v);
+  if (L.def.kind === 'usdpc') return econMoneyPc(v);
+  if (L.def.kind === 'share') return v.toFixed(2) + '%';
   const a = Math.abs(v);
   if (a >= 1e9) return (v / 1e9).toFixed(2) + 'B';
   if (a >= 1e6) return (v / 1e6).toFixed(a >= 1e7 ? 1 : 2) + 'M';
@@ -4855,7 +5134,13 @@ function mapLayerFormat(L, v) {
   if (a >= 100) return Math.round(v).toLocaleString();
   return v % 1 ? v.toFixed(1) : String(v);
 }
+/* The legend sits in the corner the Great Powers panel reaches down to, so the panel is told how much of its height to give up */
 function mapLayerLegend(date) {
+  mapLayerLegendDraw(date);
+  const box = document.getElementById('maplegend'), atlas = box && box.closest('.world-atlas');
+  if (atlas) atlas.style.setProperty('--legend-h', box.hidden ? '0px' : (box.offsetHeight + 12) + 'px');
+}
+function mapLayerLegendDraw(date) {
   const box = document.getElementById('maplegend');
   if (!box) return;
   if (mapLayer && mapLayerIsProvince(mapLayer)) {
@@ -5023,6 +5308,105 @@ function mapTile(level, tx, ty, palette, occupied, thick) {
   return tile;
 }
 
+/* Smooth edges.
+
+   The province map is a raster, and drawn a pixel at a time it shows its pixels once the view is zoomed in: a
+   coastline that runs at a slant comes out as a staircase. Past a pixel and a half to the raster pixel each
+   screen pixel instead asks the four raster pixels around it which region it belongs to, each voting by how near
+   it is, and takes the winner: a staircase becomes the straight slant it stood for, and where two regions meet
+   the line is drawn the same width on the screen at any zoom. The same colours and the same borders as the fast
+   painter, so only the edges change. */
+const mapSmooth = {sig: '', at: 0, timer: 0, force: false, KA: new Int32Array(4), PA: new Int32Array(4), WA: new Float64Array(4), SA: new Float64Array(4),
+  t32: new Uint32Array(1), t8: null};
+mapSmooth.t8 = new Uint8Array(mapSmooth.t32.buffer);
+function mapSmoothMix(a, b, t) {
+  const m = mapSmooth;
+  m.t32[0] = a; const r0 = m.t8[0], g0 = m.t8[1], b0 = m.t8[2];
+  m.t32[0] = b; const r1 = m.t8[0], g1 = m.t8[1], b1 = m.t8[2];
+  m.t8[0] = r0 + (r1 - r0) * t; m.t8[1] = g0 + (g1 - g0) * t; m.t8[2] = b0 + (b1 - b0) * t; m.t8[3] = 255;
+  return m.t32[0];
+}
+/* Paints the part of the map in view. Returns false when it declines (the view is moving, or too far out). */
+function mapPaintSmooth(ctx, sc, date, s, cw, ch, dpr, palette) {
+  const S = s * dpr;
+  if (S < 1.4) return false;
+  const m = mapSmooth, isWorld = ctx.canvas && ctx.canvas.id === 'mapcanvas';
+  if (isWorld && !m.force) {
+    // while the view is being dragged or zoomed the fast painter keeps up; the smooth one comes when it settles
+    const now = performance.now(), sig = [mapOX.toFixed(2), mapOY.toFixed(2), s.toFixed(5), cw, ch].join('|');
+    const moving = sig !== m.sig && now - m.at < 260;
+    m.sig = sig; m.at = now;
+    if (moving) {
+      clearTimeout(m.timer);
+      m.timer = setTimeout(() => { m.at = 0; mapRenderSoon(); }, 190);
+      return false;
+    }
+  }
+  const idx = mapLevel(0), pw = idx.w, ph = idx.h, prov = idx.prov;
+  const W = Math.round(cw * dpr), H = Math.round(ch * dpr);
+  const u0 = Math.max(0, Math.ceil(-mapOX * S)), u1 = Math.min(W, Math.floor((pw - mapOX) * S));
+  const v0 = Math.max(0, Math.ceil(-mapOY * S)), v1 = Math.min(H, Math.floor((ph - mapOY) * S));
+  const w = u1 - u0, h = v1 - v0;
+  if (w <= 0 || h <= 0) return true;
+  const {identity, colours, colourCount, occupation, occupied, edge} = palette;
+  const showProv = mapShowProvinceBorders;
+  const img = new ImageData(w, h), out = new Uint32Array(img.data.buffer);
+  const occImg = sc ? new ImageData(w, h) : null, occ = occImg ? new Uint32Array(occImg.data.buffer) : null;
+  const hwid = (showProv ? 0.55 : 0.72) * dpr;           // half the line, in screen pixels
+  const thr = 2 * hwid / S, ramp = S * 0.5;
+  // where each screen column falls among the raster pixels, worked out once
+  const XA = new Int32Array(w), XB = new Int32Array(w), TX = new Float32Array(w);
+  for (let u = 0; u < w; u++) {
+    const f = mapOX + (u0 + u + 0.5) / S - 0.5, i = Math.floor(f);
+    TX[u] = f - i; XA[u] = i < 0 ? 0 : i >= pw ? pw - 1 : i; XB[u] = i + 1 < 0 ? 0 : i + 1 >= pw ? pw - 1 : i + 1;
+  }
+  const KA = m.KA, PA = m.PA, WA = m.WA, SA = m.SA, wild = colours[colourCount];
+  const occLen = occupation ? occupation.length : 0;
+  for (let v = 0; v < h; v++) {
+    const f = mapOY + (v0 + v + 0.5) / S - 0.5, i = Math.floor(f), ty = f - i;
+    const ra = (i < 0 ? 0 : i >= ph ? ph - 1 : i) * pw, rb = (i + 1 < 0 ? 0 : i + 1 >= ph ? ph - 1 : i + 1) * pw;
+    const row = v * w;
+    for (let u = 0; u < w; u++) {
+      const xa = XA[u], xb = XB[u];
+      const p0 = prov[ra + xa], p1 = prov[ra + xb], p2 = prov[rb + xa], p3 = prov[rb + xb];
+      let pick = p0, word, alpha = 0;
+      if (p0 === p1 && p0 === p2 && p0 === p3) word = colours[p0 < colourCount ? p0 : colourCount];
+      else {
+        const tx = TX[u];
+        PA[0] = p0; PA[1] = p1; PA[2] = p2; PA[3] = p3;
+        WA[0] = (1 - tx) * (1 - ty); WA[1] = tx * (1 - ty); WA[2] = (1 - tx) * ty; WA[3] = tx * ty;
+        for (let k = 0; k < 4; k++) { const p = PA[k]; KA[k] = showProv ? p : (p >= 0 && p < identity.length ? identity[p] : -1); }
+        let bi = 0, bs = -1;
+        for (let k = 0; k < 4; k++) {
+          let t = 0; for (let j = 0; j < 4; j++) if (KA[j] === KA[k]) t += WA[j];
+          SA[k] = t; if (t > bs + 1e-9) { bs = t; bi = k; }
+        }
+        const bk = KA[bi];
+        let second = 0, secondKey = bk, bw = -1;
+        for (let k = 0; k < 4; k++) {
+          if (KA[k] === bk) { if (WA[k] > bw) { bw = WA[k]; pick = PA[k]; } }
+          else if (SA[k] > second) { second = SA[k]; secondKey = KA[k]; }
+        }
+        word = colours[pick < colourCount ? pick : colourCount];
+        if (second > 0) {
+          const margin = bs - second;
+          if (margin < thr + 1 / S) {
+            alpha = (thr - margin) * ramp + 0.5;
+            if (alpha > 1) alpha = 1;
+            if (showProv && identity[pick] === identity[PA[KA[0] === secondKey ? 0 : KA[1] === secondKey ? 1 : KA[2] === secondKey ? 2 : 3]]) alpha *= 0.55;
+            if (alpha > 0) word = alpha >= 0.999 ? edge : mapSmoothMix(word, edge, alpha);
+          }
+        }
+      }
+      out[row + u] = word;
+      if (occ && alpha < 0.5 && pick >= 0 && pick < occLen && occupation[pick] >= 0) occ[row + u] = occupied[pick];
+    }
+  }
+  ctx.putImageData(img, u0, v0);
+  if (sc) sc.putImageData(occImg, u0, v0);
+  return true;
+}
+
 function mapPaintTiles(ctx, sc, date, s, cw, ch, dpr) {
   // Choose a stable resolution near physical screen pixels, not an arbitrary
   // zoom=1 special case. Cap density at 2 for bounded work on high-DPI screens.
@@ -5041,6 +5425,7 @@ function mapPaintTiles(ctx, sc, date, s, cw, ch, dpr) {
   }
   const idx=mapLevel(level), step=idx.step;
   const palette=mapTileState(date);
+  if (mapPaintSmooth(ctx,sc,date,s,cw,ch,dpr,palette)) return;
   const firstX=Math.floor(x0/step/MAP_TILE_SIZE), firstY=Math.floor(y0/step/MAP_TILE_SIZE);
   const endX=Math.ceil(x1/step/MAP_TILE_SIZE), endY=Math.ceil(y1/step/MAP_TILE_SIZE);
   // Align shared edges to device pixels and use nearest sampling. This avoids
@@ -8055,8 +8440,10 @@ function populationPaintWorld(ctx,table,date,view,cssW,cssH,dpr,identity){
   ctx.fillStyle=`rgb(${MAP_WATER.join(',')})`;ctx.fillRect(0,0,cssW,cssH);
   mapPaletteOverride=table;mapIdentityOverride=identity||null;mapTileDate=null;
   mapOX=view.x0;mapOY=view.y0;mapShowProvinceBorders=false;
+  mapSmooth.force=true;
   try{mapPaintTiles(ctx,null,date,cssW/view.width,cssW,cssH,dpr);}
   finally{
+    mapSmooth.force=false;
     mapPaletteOverride=null;mapIdentityOverride=null;mapTileDate=null;
     mapOX=keep.ox;mapOY=keep.oy;mapShowProvinceBorders=keep.borders;
   }
@@ -8260,6 +8647,217 @@ function drawPopulationAtlas(canvas, tag) {
       +(tag&&popLayer&&!sea(p)?' · '+mapProvinceFigure(date,p,popLayer).replace(/<\/span>\s*<b>/g,': ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim():''):'Sea / unowned land';
   };
 }
+/* ---------- the country as a picture to keep ---------- */
+/* A styled picture of the country map on screen: the same view, the same shading and names, on a poster with a
+   title, a coast of shallows, a halo round the country itself and a compass. Drawn again from the raster at about
+   three times the size, so the edges stay clean; nothing here is a screenshot. */
+const POP_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+async function populationExportMap(btn){
+  if(!MAP||!populationCountry)return;
+  const label=btn.textContent;
+  btn.disabled=true;btn.textContent='Drawing…';
+  try{
+    await new Promise(r=>setTimeout(r,40));
+    const cv=await populationExportDraw();
+    await new Promise(res=>cv.toBlob(b=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(b);
+      a.download=(nameOf(populationCountry)+' '+popSave.value).replace(/[^\w.-]+/g,'-').replace(/-+/g,'-')+'-map.png';
+      document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000);res();
+    },'image/png'));
+  }catch(e){
+    console.error(e);
+    btn.title='The map could not be drawn: '+e.message;
+  }finally{btn.disabled=false;btn.textContent=label;}
+}
+async function populationExportDraw(){
+  const tag=populationCountry,date=popSave.value;
+  populationGeometry(date);
+  const owners=mapOwners[date].own,index=MAP.tags.indexOf(tag);
+  const subj=populationSubjects?populationSubjectsOf(date,index):new Map();
+  const frame={x0:popPainted.x0,y0:popPainted.y0,width:popPainted.width,height:popPainted.height};
+  const cssW=1000,cssH=cssW*frame.height/frame.width,dpr=3.2;
+  const W=Math.round(cssW*dpr),H=Math.round(cssH*dpr);
+  const mix=(c,rgb,a)=>{const r=(c>>16)&255,g=(c>>8)&255,b=c&255;
+    return (Math.round(r+(rgb[0]-r)*a)<<16)|(Math.round(g+(rgb[1]-g)*a)<<8)|Math.round(b+(rgb[2]-b)*a);};
+  const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+  const paint=(tbl,ident)=>{const c=canvasOf(W,H);populationPaintWorld(c.getContext('2d'),tbl,date,frame,cssW,cssH,dpr,ident);return c;};
+  const table=Int32Array.from(mapPalette(date,true));
+  const top=Math.max(table.length-1,mapProvinceStats().top);
+  const hex=mapColourOf(tag,date),base=hex?mapLandColour(hex):((150<<16)|(140<<8)|120);
+
+  // 1. the land: the country in its colour with each state a shade apart, its puppets lighter, the rest quiet
+  const shade=r=>{
+    let h=0;for(const ch of String(r))h=(h*31+ch.charCodeAt(0))|0;
+    const f=((h>>>0)%1000)/1000;
+    return f<.5?mix(base,[0,0,0],.02+(.5-f)*.22):mix(base,[255,255,255],.02+(f-.5)*.28);
+  };
+  let P=null;
+  if(popLayer&&mapProvinceData(date))P=mapProvLayerInfo(date,popLayer,0,popScaleCountry?index:undefined);
+  const QUIET=popGrayOthers?[122,118,110]:[150,144,134];
+  for(const [p,o] of owners){
+    if(p<0||p>=table.length||mapSea.has(p))continue;
+    if(o===index){
+      if(P){const c=P.colour.get(p);table[p]=c===undefined?MAP_NO_DATA:c;}
+      else table[p]=shade(populationRegionOf(p)??p);
+      if(populationRegion&&populationRegionOf(p)===populationRegion)table[p]=mix(table[p],POP_HIGHLIGHT,.42);
+    }else if(subj.has(o)&&!P)table[p]=mix(base,[255,255,255],.5);
+    else table[p]=popGrayOthers?mix(0,QUIET,1):mix(table[p],QUIET,.62);
+  }
+  const stateIds=new Map();
+  const identity=popShowBorders?(ids=>{
+    for(const [p,o] of owners){
+      if(o!==index||p<0||p>=ids.length||mapSea.has(p))continue;
+      const r=String(populationRegionOf(p)??p);
+      if(!stateIds.has(r))stateIds.set(r,stateIds.size);
+      ids[p]=100000+stateIds.get(r);
+    }
+  }):null;
+  const land=paint(table,identity);
+
+  // 2. masks of what is land and what is ours: white on black painted by the same renderer, turned into coverage
+  const maskPass=(pred,tint)=>{
+    const t=new Int32Array(top+1);
+    for(let p=0;p<=top;p++)t[p]=pred(p)?0xFFFFFF:0;
+    const ids=a=>{for(let p=0;p<a.length;p++)a[p]=pred(p)?1:0;};
+    const keep=MAP_EDGE.slice();MAP_EDGE[0]=MAP_EDGE[1]=MAP_EDGE[2]=255;
+    let c;try{c=paint(t,ids);}finally{MAP_EDGE[0]=keep[0];MAP_EDGE[1]=keep[1];MAP_EDGE[2]=keep[2];}
+    const g=c.getContext('2d'),im=g.getImageData(0,0,W,H),d=im.data;
+    for(let i=0;i<d.length;i+=4){const a=Math.min(255,d[i]*2.2);d[i]=tint[0];d[i+1]=tint[1];d[i+2]=tint[2];d[i+3]=a;}
+    g.putImageData(im,0,0);
+    return c;
+  };
+  const isLand=p=>p>0&&!mapSea.has(p);
+  const isOurs=p=>{const o=owners.get(p);return isLand(p)&&o!==undefined&&(o===index||subj.has(o));};
+  const landMask=maskPass(isLand,[76,128,158]);
+  const ourMask=maskPass(isOurs,[231,196,100]);
+
+  // 3. compose: water, engraved lines, shallows, the halo, the land, a vignette
+  const map=canvasOf(W,H),g=map.getContext('2d');
+  const wg=g.createRadialGradient(W*.5,H*.45,H*.08,W*.5,H*.5,Math.hypot(W,H)*.55);
+  wg.addColorStop(0,'#1f4565');wg.addColorStop(1,'#0b1a2a');
+  g.fillStyle=wg;g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(185,220,245,.04)';
+  for(let y=0;y<H;y+=11)g.fillRect(0,y,W,2);
+  const soft=(src,div,alpha)=>{
+    const sm=canvasOf(Math.ceil(W/div),Math.ceil(H/div)),sg=sm.getContext('2d');
+    sg.imageSmoothingQuality='high';sg.drawImage(src,0,0,sm.width,sm.height);
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.globalAlpha=alpha;g.drawImage(sm,0,0,W,H);g.globalAlpha=1;
+  };
+  soft(landMask,5,.5);soft(landMask,13,.42);soft(landMask,32,.3);
+  soft(ourMask,9,.42);soft(ourMask,26,.32);
+  const lg=land.getContext('2d');
+  lg.globalCompositeOperation='destination-in';lg.drawImage(landMask,0,0);lg.globalCompositeOperation='source-over';
+  g.drawImage(land,0,0);
+  const vg=g.createRadialGradient(W*.5,H*.5,Math.min(W,H)*.35,W*.5,H*.5,Math.hypot(W,H)*.58);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');
+  g.fillStyle=vg;g.fillRect(0,0,W,H);
+
+  // 4. what the on-screen map says: names, cities, state names, figures, insets
+  const o={x0:frame.x0,y0:frame.y0,s:W/frame.width,k:W/cssW,W,H};
+  if(mapShowNames||popShowCountryName){
+    const win={x0:frame.x0,y0:frame.y0,x1:frame.x0+frame.width,y1:frame.y0+frame.height};
+    const skip=new Set(MAP.tags.map((_,i)=>i).filter(i=>(i===index)?!popShowCountryName:!mapShowNames));
+    mapDrawNameSet(g,mapNameLayout(g,date,win),{...o,skip,maxFs:popShowCountryName&&!mapShowNames?34:22});
+  }
+  if(popShowCities)populationDrawCities(g,date,index,owners,o,frame);
+  const figs=popShowValues&&popLayer?populationStateFigures(date,index,popLayer):null;
+  if(popShowStates||figs)mapDrawNameSet(g,populationStateLabels(g,owners,index,date),
+    {...o,maxFs:20,showNames:popShowStates,valueText:figs?r=>figs.get(r)||null:null});
+  if(popInsets&&!populationAllLand&&!populationRegion){
+    try{populationInsets(g,table,date,index,subj,owners,frame,o,cssW,cssH,dpr,identity);}catch(e){console.warn('insets',e);}
+  }
+  // the key of a statistic, as the page shows it
+  const lgBox=document.getElementById('popmaplegend');
+  if(popLayer&&lgBox&&!lgBox.hidden&&lgBox.firstElementChild)populationExportKey(g,lgBox,W,H);
+  // a compass
+  {
+    const cx=W-150,cy=150,r=74;
+    g.save();g.translate(cx,cy);g.globalAlpha=.9;
+    g.strokeStyle='rgba(231,196,100,.9)';g.fillStyle='rgba(231,196,100,.9)';g.lineWidth=3;
+    g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.stroke();
+    g.beginPath();g.arc(0,0,r*.55,0,Math.PI*2);g.lineWidth=1.5;g.stroke();
+    for(let a=0;a<4;a++){
+      g.save();g.rotate(a*Math.PI/2);
+      g.beginPath();g.moveTo(0,-r*1.18);g.lineTo(r*.2,-r*.2);g.lineTo(0,0);g.lineTo(-r*.2,-r*.2);g.closePath();
+      g.globalAlpha=a===0?.95:.5;g.fill();g.restore();
+    }
+    g.globalAlpha=1;g.font=`700 ${r*.62}px 'Playfair Display',Georgia,serif`;g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#0b1a2a';g.strokeStyle='#0b1a2a';g.lineWidth=7;g.strokeText('N',0,-r*1.62);
+    g.fillStyle='#E7C464';g.fillText('N',0,-r*1.62);
+    g.restore();
+  }
+
+  // 5. the poster round it
+  const pad=100,head=250,foot=120;
+  const out=canvasOf(W+pad*2,pad/2+head+H+foot),f=out.getContext('2d');
+  f.fillStyle='#2A0F17';f.fillRect(0,0,out.width,out.height);
+  const bg=f.createLinearGradient(0,0,0,out.height);bg.addColorStop(0,'rgba(255,255,255,.05)');bg.addColorStop(1,'rgba(0,0,0,.18)');
+  f.fillStyle=bg;f.fillRect(0,0,out.width,out.height);
+  const my=pad/2+head;
+  f.strokeStyle='rgba(231,196,100,.55)';f.lineWidth=3;f.strokeRect(pad/2,pad/4,out.width-pad,out.height-pad/2);
+  f.drawImage(map,pad,my);
+  f.strokeStyle='#E7C464';f.lineWidth=5;f.strokeRect(pad-2.5,my-2.5,W+5,H+5);
+  f.strokeStyle='rgba(231,196,100,.5)';f.lineWidth=2;f.strokeRect(pad-14,my-14,W+28,H+28);
+  let tx=pad+8;
+  const src=typeof flagSrc==='function'?flagSrc(tag):null;
+  if(src){
+    const im=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;setTimeout(()=>res(null),2500);});
+    if(im){f.drawImage(im,pad+8,pad/2+55,210,140);f.strokeStyle='rgba(231,196,100,.8)';f.lineWidth=3;f.strokeRect(pad+8,pad/2+55,210,140);tx=pad+260;}
+  }
+  try{await document.fonts.ready;}catch(e){}
+  f.textBaseline='alphabetic';f.textAlign='left';
+  const d=date.split('.').map(Number),when=`${d[2]||1} ${POP_MONTHS[(d[1]||1)-1]} ${d[0]}`;
+  const er=econData(date).byTag.get(tag);
+  const bits=[when];
+  if(er&&er.pop)bits.push((er.pop*ECON_PEOPLE).toLocaleString('en-US')+' people');
+  if(populationRegion)bits.push(populationRegionName(populationRegion));
+  if(P)bits.push('coloured by '+P.def.label.toLowerCase());
+  let size=110;const title=nameOf(tag);
+  f.font=`700 ${size}px 'Playfair Display',Georgia,serif`;
+  while(f.measureText(title).width>out.width-tx-pad&&size>50){size-=4;f.font=`700 ${size}px 'Playfair Display',Georgia,serif`;}
+  f.fillStyle='#E7C464';f.fillText(title,tx,pad/2+135);
+  f.font=`500 42px 'IBM Plex Sans',system-ui,sans-serif`;f.fillStyle='#C9AC80';
+  f.fillText(bits.join('  ·  '),tx,pad/2+205);
+  f.font=`500 30px 'IBM Plex Sans',system-ui,sans-serif`;f.fillStyle='rgba(201,172,128,.75)';
+  f.fillText('Victoria II campaign returns · drawn from the save files',pad,out.height-pad/2-22);
+  f.textAlign='right';f.fillText('Borders and names as they stand in the save',out.width-pad,out.height-pad/2-22);
+  return out;
+}
+/* The page's key (a gradient with its ends, or a list of swatches) drawn small in the corner of the picture. */
+function populationExportKey(g,box,W,H){
+  const rows=[...box.querySelectorAll('.lg-row')],name=box.querySelector('.lg-name'),bar=box.querySelector('.lg-bar'),ends=box.querySelectorAll('.lg-ends span'),note=box.querySelector('.lg-note');
+  const u=W/1000,pw=250*u,rh=22*u;
+  const lines=1+(bar?3:0)+rows.length+(note?1:0);
+  const ph=(32*u+lines*rh)|0,x=W-pw-24*u,y=H-ph-24*u;
+  g.save();
+  g.fillStyle='rgba(30,15,23,.93)';g.strokeStyle='rgba(231,196,100,.7)';g.lineWidth=2*u;
+  g.fillRect(x,y,pw,ph);g.strokeRect(x,y,pw,ph);
+  g.textBaseline='middle';g.textAlign='left';
+  let cy=y+16*u+rh/2;
+  g.font=`600 ${13*u}px 'IBM Plex Sans',system-ui,sans-serif`;g.fillStyle='#E7C464';
+  if(name)g.fillText(name.textContent,x+14*u,cy);cy+=rh;
+  if(bar){
+    const gr=g.createLinearGradient(x+14*u,0,x+pw-14*u,0),m=/linear-gradient\([^,]+,(.*)\)/.exec(bar.getAttribute('style')||'');
+    const stops=m?m[1].match(/rgb\([^)]+\)\s*\d+%/g)||[]:[];
+    stops.forEach(s=>{const mm=/(rgb\([^)]+\))\s*(\d+)%/.exec(s);gr.addColorStop(+mm[2]/100,mm[1]);});
+    g.fillStyle=gr;g.fillRect(x+14*u,cy-6*u,pw-28*u,12*u);cy+=rh*.9;
+    g.font=`${12*u}px 'IBM Plex Mono',monospace`;g.fillStyle='#E9DDC6';
+    if(ends[0]){g.textAlign='left';g.fillText(ends[0].textContent,x+14*u,cy);}
+    if(ends[1]){g.textAlign='right';g.fillText(ends[1].textContent,x+pw-14*u,cy);}
+    g.textAlign='left';cy+=rh*1.1;
+  }
+  g.font=`${12.5*u}px 'IBM Plex Sans',system-ui,sans-serif`;
+  for(const r of rows){
+    const sw=r.querySelector('i');
+    if(sw){g.fillStyle=sw.style.background||'#888';g.fillRect(x+14*u,cy-6*u,12*u,12*u);}
+    g.fillStyle='#E9DDC6';g.fillText(r.textContent.replace(/\s+/g,' ').trim(),x+34*u,cy);cy+=rh;
+  }
+  if(note){g.font=`${11*u}px 'IBM Plex Sans',system-ui,sans-serif`;g.fillStyle='rgba(201,172,128,.8)';g.fillText(note.textContent,x+14*u,cy);}
+  g.restore();
+}
 /* The largest cities in view: the most populous provinces of the country (or of the chosen state), a dozen
    at most, as an atlas marks them -- a black dot where the province's city is drawn in the game, with its
    name beside it. Where the mod's positions file has no city for a province, the middle of the province is
@@ -8377,7 +8975,7 @@ function populationInsets(ctx,table,date,index,subj,owners,frame,o,cssW,cssH,dpr
   for(const sp of spots){const cost=covers(sp[0],sp[1])+sp[2];if(cost<bestCost){bestCost=cost;at=sp;}}
   shown.forEach((c,n)=>{
     const bw=c.box.x1-c.box.x0+1,bh=c.box.y1-c.box.y0+1;
-    const width=Math.max(bw*1.3,bh*1.3*POP_INSET_ASPECT,MAP.w*.03),height=width/POP_INSET_ASPECT;
+    const width=Math.max(bw*1.3,bh*1.3*POP_INSET_ASPECT,MAP.w*.012),height=width/POP_INSET_ASPECT;
     const view={x0:(c.box.x0+c.box.x1)/2-width/2,y0:(c.box.y0+c.box.y1)/2-height/2,width,height};
     const oc=document.createElement('canvas');oc.width=Math.round(iw*dpr);oc.height=Math.round(ih*dpr);
     populationPaintWorld(oc.getContext('2d'),table,date,view,iw,ih,dpr,identity);
@@ -8455,7 +9053,7 @@ function refreshPopulation(){
   document.getElementById('popstatenames').disabled=!MAP;
   document.getElementById('popvalues').disabled=!MAP;
   for(const id of ['popcname','popborders','popinsets'])document.getElementById(id).disabled=!MAP;
-  document.getElementById('popcities').disabled=!MAP;
+  document.getElementById('popcities').disabled=!MAP;document.getElementById('popexport').disabled=!MAP;
   const tags=new Set(Object.keys(facts));
   if(MAP){mapDecoded();for(const owner of mapOwners[date].own.values())tags.add(MAP.tags[owner]);}
   populationCountrySelect.replaceChildren(new Option('Choose a country',''));
@@ -8628,6 +9226,7 @@ document.getElementById('popnames').onclick=()=>{mapShowNames=!mapShowNames;docu
   const centre=f=>popZoomAt(.5,.5,f);
   document.getElementById('popzoomin').onclick=()=>centre(1.6);
   document.getElementById('popzoomout').onclick=()=>centre(1/1.6);
+  document.getElementById('popexport').onclick=e=>populationExportMap(e.currentTarget);
   document.getElementById('popzoomreset').onclick=()=>{popResetView();if(populationCountry)drawPopulationAtlas(canvas,populationCountry);};
   canvas.addEventListener('wheel',e=>{
     if(!populationCountry||!popAuto)return;
@@ -8674,14 +9273,8 @@ document.getElementById('popallland').onclick=()=>{populationAllLand=!population
    every nation, and "output per capita" is output over people. Artisans are
    shown beside it but not counted, as before. */
 const ECON_PREFS = 'vic2an.econ.v1';
-const ECON_PEOPLE = 4 / POP_SCALE;          // people per series pop unit, as the scanner's per-capita uses
 const ECON_DATES = Object.keys(DATA.econ || {})
   .sort((a, b) => DATA.dates.indexOf(a) - DATA.dates.indexOf(b));
-const econSer = (tag, key, i) => {
-  const c = (DATA.series[tag] || {})[key];
-  const v = c ? c[i] : null;
-  return typeof v === 'number' ? v : null;
-};
 const econH = (tag, props, ...kids) => {
   const e = document.createElement(tag);
   if (props) for (const k in props) {
@@ -8698,7 +9291,8 @@ const econSigned = v => (v > 0 ? '+' : v < 0 ? '−' : '') + econNum(Math.abs(v)
 const econPct = (v, d = 1) => v == null ? '—' : v.toFixed(d) + '%';
 
 const ECON_COLS = [
-  {key: 'rank', label: '#', fixed: true, num: true, fmt: v => String(v)},
+  {key: 'rank', label: '#', fixed: true, num: true, fmt: v => String(v),
+   title: 'Place among all nations by the column the table is sorted on, largest first'},
   {key: 'name', label: 'Nation', fixed: true},
   {key: 'share', label: 'Share of world output', num: true, add: true, fmt: v => v.toFixed(2) + '%',
    title: 'Factory and RGO output as a share of every nation’s combined output at this save'},
@@ -8709,6 +9303,8 @@ const ECON_COLS = [
    title: 'RGO output: farms, mines and plantations'},
   {key: 'artisan', label: 'Artisans', num: true, add: true, off: true, fmt: econNum,
    title: 'Artisan production income. Not counted in output.'},
+  {key: 'other', label: 'Subsistence & services', num: true, add: true, off: true, usdOnly: true, fmt: econMoney,
+   title: 'The part of the estimate that is not factories or RGOs: a floor for every person'},
   {key: 'pc', label: 'Output per capita', num: true, fmt: v => v.toFixed(3),
    title: 'Output divided by people (pop sizes × 4)'},
   {key: 'pop', label: 'Population', num: true, add: true, fmt: econNum},
@@ -8723,7 +9319,20 @@ const ECON_COLS = [
   {key: 'brigades', label: 'Brigades', num: true, add: true, off: true, fmt: econNum},
   {key: 'ships', label: 'Ships', num: true, add: true, off: true, fmt: econNum},
 ];
+const ECON_USD = {      // what a column shows when the table is in dollars: the figure it reads, its name and format
+  share: {dkey: 'gdpShare', label: 'Share of world GDP', fmt: v => v.toFixed(2) + '%',
+          title: 'Estimated GDP as a share of every nation’s combined GDP at this save'},
+  output: {dkey: 'gdp', label: 'GDP', fmt: econMoney,
+           title: 'Estimated GDP: a floor for every person plus the nation’s share of the world’s factory and RGO output'},
+  factory: {dkey: 'gdpF', label: 'Industrial', fmt: econMoney, title: 'Dollars from factories'},
+  rgo: {dkey: 'gdpR', label: 'Agricultural', fmt: econMoney, title: 'Dollars from RGOs: farms, mines and plantations'},
+  artisan: {dkey: 'gdpA', label: 'Artisans', fmt: econMoney, title: 'Artisan production, valued like factory output. Already part of the floor, not added to GDP.'},
+  other: {dkey: 'gdpO', label: 'Subsistence & services', fmt: econMoney},
+  pc: {dkey: 'gdppc', label: 'GDP per capita', fmt: econMoneyPc, title: 'Estimated GDP divided by people (pop sizes × 4), in 1990 international dollars'},
+};
 const econColOf = key => ECON_COLS.find(c => c.key === key);
+const econEff = c => (econ.unit === 'usd' && ECON_USD[c.key]) ? Object.assign({}, c, ECON_USD[c.key]) : c;
+const econDK = c => c.dkey || c.key;
 const ECON_MOVABLE = ECON_COLS.filter(c => !c.fixed).map(c => c.key);
 
 const econ = {
@@ -8731,13 +9340,15 @@ const econ = {
   mode: 'countries',            // countries | goods
   view: 'table',                // table | bars | pie
   key: 'share', dir: -1, q: '', page: 0, size: 25,
+  unit: 'usd',                  // usd | game
+  labels: 'both',               // chart labels: both | amount | pct
   order: ECON_MOVABLE.slice(),
   hidden: new Set(ECON_COLS.filter(c => c.off).map(c => c.key)),
   gkey: 'value', gdir: -1,      // the goods list
   stack: [],                    // detail pages, newest last: {kind: 'country'|'good', id}
   cgKey: 'value', cgDir: -1, cgAll: false,   // goods table on a country page
   pKey: 'supply', pDir: -1, pAll: false,     // producers table on a good page
-  histKey: 'share',
+  histKey: 'gdp',
 };
 try {
   const p = JSON.parse(localStorage.getItem(ECON_PREFS) || 'null');
@@ -8746,54 +9357,15 @@ try {
     econ.order = known.concat(ECON_MOVABLE.filter(k => !known.includes(k)));
     econ.hidden = new Set(p.hidden.filter(k => ECON_MOVABLE.includes(k)));
     if ([10, 25, 50, 100, 0].includes(p.size)) econ.size = p.size;
+    if (p.unit === 'usd' || p.unit === 'game') econ.unit = p.unit;
+    if (['both', 'amount', 'pct'].includes(p.labels)) econ.labels = p.labels;
+    if (!(p.seen || []).includes('other')) econ.hidden.add('other');
   }
 } catch (e) { /* storage can be unavailable; defaults are fine */ }
 function econSavePrefs() {
   try {
-    localStorage.setItem(ECON_PREFS, JSON.stringify({order: econ.order, hidden: [...econ.hidden], size: econ.size}));
+    localStorage.setItem(ECON_PREFS, JSON.stringify({order: econ.order, hidden: [...econ.hidden], size: econ.size, unit: econ.unit, labels: econ.labels, seen: ['other']}));
   } catch (e) { /* ignore */ }
-}
-
-/* One row per nation that exists at the save, ranked by output, plus a world row. */
-const econRowCache = new Map();
-function econData(date) {
-  if (econRowCache.has(date)) return econRowCache.get(date);
-  const i = DATA.dates.indexOf(date);
-  const rows = [];
-  for (const tag of DATA.tags) {
-    const output = econSer(tag, 'output', i);
-    if (output == null) continue;
-    const pop = econSer(tag, 'total_pop', i) || 0;
-    const provinces = econSer(tag, 'provinces', i) || 0;
-    if (!(output > 0) && !(provinces > 0) && !(pop > 0)) continue;
-    rows.push({
-      tag, name: nameOf(tag), output,
-      factory: econSer(tag, 'factory_output', i) || 0,
-      rgo: econSer(tag, 'rgo_output', i) || 0,
-      artisan: econSer(tag, 'artisan_output', i) || 0,
-      pc: econSer(tag, 'output_per_capita', i) || 0,
-      pop, treasury: econSer(tag, 'treasury', i) || 0,
-      income: econSer(tag, 'income', i) || 0, expenses: econSer(tag, 'expenses', i) || 0,
-      balance: econSer(tag, 'balance', i) || 0,
-      literacy: econSer(tag, 'avg_literacy', i),
-      prestige: econSer(tag, 'prestige', i) || 0, techs: econSer(tag, 'techs', i) || 0,
-      factories: econSer(tag, 'factory_count', i) || 0,
-      brigades: econSer(tag, 'brigades', i) || 0, ships: econSer(tag, 'ships', i) || 0,
-    });
-  }
-  rows.sort((a, b) => b.output - a.output || a.name.localeCompare(b.name));
-  const world = {tag: null, name: 'World', rank: null, share: 100, literacy: null, prestige: null, techs: null};
-  for (const k of ['output', 'factory', 'rgo', 'artisan', 'pop', 'treasury', 'income', 'expenses',
-                   'balance', 'factories', 'brigades', 'ships'])
-    world[k] = rows.reduce((s, r) => s + r[k], 0);
-  const people = world.pop * ECON_PEOPLE;
-  world.pc = people > 0 ? world.output / people : 0;
-  const lp = rows.reduce((s, r) => s + (r.literacy == null ? 0 : r.pop), 0);
-  world.literacy = lp > 0 ? rows.reduce((s, r) => s + (r.literacy == null ? 0 : r.literacy * r.pop), 0) / lp : null;
-  rows.forEach((r, k) => { r.rank = k + 1; r.share = world.output > 0 ? r.output / world.output * 100 : 0; });
-  const out = {rows, world};
-  econRowCache.set(date, out);
-  return out;
 }
 
 /* Goods: prices come from the monthly price buffer, goods detail from `econ`. */
@@ -8877,14 +9449,51 @@ const econGoodCell = good => {
 
 /* ---------- the countries table ---------- */
 function econVisible() {
-  return ['rank', 'name', ...econ.order.filter(k => !econ.hidden.has(k))].map(econColOf);
+  return ['rank', 'name', ...econ.order.filter(k => !econ.hidden.has(k))].map(econColOf)
+    .filter(c => econ.unit === 'usd' || !c.usdOnly).map(econEff);
+}
+/* the place of every nation at a save by one figure, 1 = largest, equal figures sharing a place */
+function econPlaces(rows, dk) {
+  const m = new Map(), list = rows.filter(r => typeof r[dk] === 'number').sort((a, b) => b[dk] - a[dk]);
+  let place = 0, prev = null;
+  list.forEach((r, k) => { if (r[dk] !== prev) { place = k + 1; prev = r[dk]; } m.set(r.tag, place); });
+  return m;
+}
+/* the figure the table is sorted on, for the place column: a text column falls back to output */
+function econSortDK() {
+  const c = econColOf(econ.key);
+  return econDK(econEff(c && c.num && c.key !== 'rank' ? c : econColOf('output')));
+}
+function econSyncToolbar() {
+  document.querySelectorAll('#econunits button').forEach(b => b.setAttribute('aria-pressed', b.dataset.unit === econ.unit));
+  document.querySelectorAll('#econlabels button').forEach(b => b.setAttribute('aria-pressed', b.dataset.labels === econ.labels));
+  document.querySelectorAll('#econviews button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === econ.view));
+  const chart = econ.view !== 'table';
+  document.getElementById('econlabels').hidden = !chart;
+  const mt = document.getElementById('econmetric');
+  mt.hidden = !chart;
+  if (chart) {
+    const cols = ECON_COLS.filter(c => c.num && c.key !== 'rank' && c.key !== 'share' && (econ.unit === 'usd' || !c.usdOnly));
+    const want = econChartCol().key;
+    if (mt.dataset.unit !== econ.unit || !mt.options.length) {
+      mt.replaceChildren(...cols.map(c => econH('option', {value: c.key, text: econEff(c).label})));
+      mt.dataset.unit = econ.unit;
+    }
+    mt.value = want;
+  }
+}
+function econNoteHtml(d) {
+  if (econ.unit !== 'usd')
+    return ['Countries ranked by share of world output &mdash; the factory and RGO income of their provinces over the world total &mdash; with output per capita beside it. These are the game&rsquo;s own figures; switch to Dollars for an estimate in real money. Click a heading to sort, drag a heading to move its column, click a row to open it.', ''];
+  return ['Countries ranked by <b>estimated GDP</b> in 1990 international dollars. Victoria II has no GDP, so the report estimates one from the world&rsquo;s real output for the year and each nation&rsquo;s part of it. Click a heading to sort, drag a heading to move its column, click a row to open it.',
+    `Real world GDP per person at this save (${d.year < 1820 ? 'Maddison&rsquo;s long-run estimates' : 'Maddison&rsquo;s long-run estimates, steady growth between his benchmark years'}) is about <b>${econMoneyPc(d.wpc)}</b>. Of that, <b>${econMoneyPc(d.floor)}</b> a person is a floor every nation gets for the subsistence farming, services and trade the game does not simulate. The rest, ${econMoneyPc(d.wpc - d.floor)} a person across the world, is shared out by each nation&rsquo;s part of the world&rsquo;s factory and RGO output, so one unit of the game&rsquo;s output is worth about <b>${d.k >= 100 ? Math.round(d.k).toLocaleString('en-US') : d.k.toFixed(d.k >= 1 ? 2 : 4)}</b> dollars at this save. A nation&rsquo;s GDP is its floor plus its share of that rest. Because the world total follows history while the shares follow your campaign, the figures are estimates of the right size, not measurements. Artisans are not counted, as before.`];
 }
 function econFiltered() {
   const {rows} = econData(econ.date);
   const q = econ.q.trim().toLowerCase();
   const list = q ? rows.filter(r => r.name.toLowerCase().includes(q) || r.tag.toLowerCase().startsWith(q)) : rows.slice();
-  const col = econColOf(econ.key) || econColOf('share');
-  return list.sort(econCmp(col.key, econ.dir));
+  const col = econEff(econColOf(econ.key) || econColOf('share'));
+  return list.sort(econCmp(econDK(col), econ.dir));
 }
 function econMoveColumn(key, before) {
   if (key === before) return;
@@ -8897,7 +9506,8 @@ function econDrawColMenu() {
   const host = document.getElementById('econcolmenu');
   host.replaceChildren();
   econ.order.forEach((key, idx) => {
-    const col = econColOf(key);
+    const col = econEff(econColOf(key));
+    if (col.usdOnly && econ.unit !== 'usd') return;
     const box = econH('input', {type: 'checkbox', id: 'econcol-' + key});
     box.checked = !econ.hidden.has(key);
     box.onchange = () => {
@@ -8926,8 +9536,12 @@ function econDrawCountries() {
   const cols = econVisible();
   document.getElementById('econtable').closest('#econ-table-view').hidden = econ.view !== 'table';
   document.getElementById('econ-chart-view').hidden = econ.view === 'table';
-  document.querySelectorAll('#econviews button').forEach(b =>
-    b.setAttribute('aria-pressed', b.dataset.view === econ.view));
+  econSyncToolbar();
+  const places = econPlaces(rows, econSortDK()), dData = econData(econ.date);
+  const [noteTxt, howTxt] = econNoteHtml(dData);
+  document.getElementById('econnote').innerHTML = noteTxt;
+  document.getElementById('econhow').hidden = !howTxt;
+  document.getElementById('econhowbody').innerHTML = howTxt;
   const size = econ.size || shown.length || 1;
   const pages = Math.max(1, Math.ceil(shown.length / size));
   econ.page = Math.min(econ.page, pages - 1);
@@ -8941,8 +9555,12 @@ function econDrawCountries() {
       'aria-sort': econ.key === c.key ? (econ.dir < 0 ? 'descending' : 'ascending') : 'none'});
     if (c.title) th.title = c.title;
     th.append(econH('button', {text: c.label, type: 'button', onclick: () => {
-      econ.dir = econ.key === c.key ? -econ.dir : (c.key === 'rank' || c.key === 'name' ? 1 : -1);
-      econ.key = c.key; econ.page = 0; econDrawCountries();
+      if (c.key === 'rank') econ.dir = -econ.dir;          // the place column turns the list over; the figure it follows stays
+      else {
+        econ.dir = econ.key === c.key ? -econ.dir : (c.key === 'name' ? 1 : -1);
+        econ.key = c.key;
+      }
+      econ.page = 0; econDrawCountries();
       const again = [...document.querySelectorAll('#econtable thead th')].find(t => t.querySelector('button').textContent === c.label);
       if (again) again.querySelector('button').focus();
     }}));
@@ -8961,9 +9579,9 @@ function econDrawCountries() {
     if (c.key === 'name') {
       if (r.tag) { td.append(econNationCell(r.tag)); }
       else td.append(econH('strong', {text: 'World'}));
-    } else if (c.key === 'rank') td.textContent = r.rank == null ? '' : String(r.rank);
+    } else if (c.key === 'rank') td.textContent = r.tag && places.has(r.tag) ? String(places.get(r.tag)) : '';
     else {
-      const v = r[c.key];
+      const v = r[econDK(c)];
       td.textContent = v == null ? '—' : c.fmt(v);
       if (c.signed && v) td.classList.add(v > 0 ? 'up' : 'down');
     }
@@ -8993,49 +9611,85 @@ function econDrawCountries() {
     text: `${from}–${to} of ${shown.length} nations · page ${econ.page + 1} of ${pages}`}), next);
   pager.hidden = econ.view !== 'table';
 
-  document.getElementById('econfoot').textContent =
-    `${rows.length} nations · world output ${econNum(world.output)} (industrial ${econNum(world.factory)}, agricultural ${econNum(world.rgo)}) · per capita ${world.pc.toFixed(3)}`;
+  document.getElementById('econfoot').textContent = econ.unit === 'usd'
+    ? `${rows.length} nations · world GDP ${econMoney(world.gdp)} (industrial ${econMoney(world.gdpF)}, agricultural ${econMoney(world.gdpR)}, subsistence & services ${econMoney(world.gdpO)}) · per capita ${econMoneyPc(world.gdppc)} · 1990 international dollars`
+    : `${rows.length} nations · world output ${econNum(world.output)} (industrial ${econNum(world.factory)}, agricultural ${econNum(world.rgo)}) · per capita ${world.pc.toFixed(3)}`;
   if (econ.view !== 'table') econDrawChart(shown);
 }
 
 /* ---------- bar and pie views ---------- */
+/* the column the charts draw: the one the list is sorted on (a share is charted as the output it is a share of) */
+function econChartCol() {
+  let c = econColOf(econ.key);
+  if (!c || !c.num || c.key === 'rank' || (c.usdOnly && econ.unit !== 'usd')) c = econColOf('share');
+  return c.key === 'share' ? econColOf('output') : c;
+}
+/* Fit a label that is already in the page into `maxW`: a little smaller first, then cut with an ellipsis, so a long
+   name never runs on under whatever sits beside it. */
+function econFit(t, maxW, size) {
+  const full = t.textContent;
+  const width = () => { try { return t.getComputedTextLength() || full.length * 6.6 * (+t.getAttribute('font-size') / 13); } catch (e) { return full.length * 6.6 * (+t.getAttribute('font-size') / 13); } };
+  let fs = size; t.setAttribute('font-size', fs);
+  while (width() > maxW && fs > size - 2.5) { fs -= 0.5; t.setAttribute('font-size', fs); }
+  if (width() > maxW) {
+    let n = full.length;
+    while (n > 2 && width() > maxW) { n--; t.textContent = full.slice(0, n).trimEnd() + '…'; }
+  }
+}
 function econDrawChart(shown) {
   const svg = document.getElementById('econchart');
   svg.textContent = '';
-  const col = econColOf(econ.key);
-  const vk = col && col.add && !col.fixed ? col.key : 'output';
-  const vc = econColOf(vk);
-  const list = shown.filter(r => r[vk] > 0).sort((a, b) => b[vk] - a[vk]);
-  const total = list.reduce((s, r) => s + r[vk], 0);
+  const {world} = econData(econ.date);
+  const vc = econEff(econChartCol()), dk = econDK(vc), add = !!vc.add, searching = !!econ.q.trim();
+  const perHead = dk === 'gdppc' || dk === 'pc', MIN_PEOPLE = 250000;       // a per-person figure of a few thousand people tells nothing, so those stay out of the charts
+  const drawn = shown.filter(r => r[dk] > 0), list = (perHead ? drawn.filter(r => r.pop >= MIN_PEOPLE) : drawn).sort((a, b) => b[dk] - a[dk]);
+  const left = drawn.length - list.length;
+  const total = list.reduce((s, r) => s + r[dk], 0);
+  const wv = typeof world[dk] === 'number' && world[dk] > 0 ? world[dk] : null;
+  const pctOf = v => (v / total * 100).toFixed(1) + '%';
+  const side = (v, pie) => pie || add ? pctOf(v) : wv ? (v / wv).toFixed(2) + '× world' : null;
+  const label = (v, pie) => {
+    const sd = side(v, pie);
+    if (econ.labels === 'amount' || !sd) return vc.fmt(v);
+    return econ.labels === 'pct' ? sd : `${vc.fmt(v)} · ${sd}`;
+  };
+  const what = add ? (searching ? 'percentages are of the nations listed' : 'percentages are of the world total')
+    : wv ? 'each figure is shown against the world average' : 'only nations with a figure above zero are drawn';
   document.getElementById('econchartnote').textContent =
-    `${vc.label} — ${vk === col.key ? 'the column you sorted by' : 'sort by an additive column to chart it'}; percentages are of the ${list.length} nations listed. Click a nation to open its page.`;
+    `${vc.label} · ${what}.` + (!add && econ.view === 'pie' ? ' A pie of a per-person or rate figure compares nations with each other; the slices are not parts of a whole.' : '') +
+    (left ? ` ${left} nation${left === 1 ? '' : 's'} with under 250,000 people ${left === 1 ? 'is' : 'are'} left out, since a few villages swing a per-person figure.` : '') +
+    ' Pick another figure above, or click a nation to open its page.';
   if (!list.length) {
     const t = el('text', {x: 500, y: 200, 'text-anchor': 'middle', fill: '#C9AC80', 'font-size': 14});
     t.textContent = 'Nothing to chart.'; svg.append(t); return;
   }
+  const mono = 'IBM Plex Mono, monospace';
   if (econ.view === 'bars') {
-    const top = list.slice(0, 20), peak = top[0][vk], rowH = 28;
+    const top = list.slice(0, Math.min(econ.size || 25, 50)), peak = top[0][dk], rowH = 28, X0 = 318, MAXW = 500;
     svg.setAttribute('viewBox', `0 0 1000 ${top.length * rowH + 20}`);
     top.forEach((r, k) => {
       const y = 10 + k * rowH;
-      const g = el('g', {class: 'econ-bar', tabindex: 0, role: 'link', 'aria-label': `${r.name}: ${vc.fmt(r[vk])}`});
+      const g = el('g', {class: 'econ-bar', tabindex: 0, role: 'link', 'aria-label': `${r.name}: ${label(r[dk])}`});
+      svg.append(g);
+      const tt = el('title'); tt.textContent = `${r.name}: ${vc.fmt(r[dk])}`; g.append(tt);
+      const nr = el('text', {x: 24, y: y + 17, fill: '#C9AC80', 'font-size': 12, 'text-anchor': 'end', 'font-family': mono}); nr.textContent = String(k + 1); g.append(nr);
       const src = flagSrc(r.tag);
-      if (src) g.append(el('image', {href: src, x: 0, y: y + 2, width: 30, height: 20, preserveAspectRatio: 'none'}));
-      else g.append(el('rect', {x: 0, y: y + 2, width: 30, height: 20, fill: colourFor(r.tag)}));
-      const label = el('text', {x: 38, y: y + 17, fill: '#F4E7CC', 'font-size': 13}); label.textContent = r.name; g.append(label);
-      const w = Math.max(1, r[vk] / peak * 600);
-      g.append(el('rect', {x: 200, y: y + 3, width: w, height: 18, fill: colourFor(r.tag), opacity: .9}));
-      const v = el('text', {x: 200 + w + 8, y: y + 17, fill: '#C9AC80', 'font-size': 12, 'font-family': 'IBM Plex Mono, monospace'});
-      v.textContent = `${vc.fmt(r[vk])} · ${(r[vk] / total * 100).toFixed(1)}%`; g.append(v);
+      if (src) g.append(el('image', {href: src, x: 32, y: y + 2, width: 30, height: 20, preserveAspectRatio: 'none'}));
+      else g.append(el('rect', {x: 32, y: y + 2, width: 30, height: 20, fill: colourFor(r.tag)}));
+      const nm = el('text', {x: 70, y: y + 17, fill: '#F4E7CC', 'font-size': 13}); nm.textContent = r.name; g.append(nm);
+      econFit(nm, X0 - 70 - 12, 13);
+      const w = Math.max(1, r[dk] / peak * MAXW);
+      g.append(el('rect', {x: X0, y: y + 3, width: w, height: 18, fill: colourFor(r.tag), opacity: .9}));
+      const v = el('text', {x: X0 + w + 8, y: y + 17, fill: '#C9AC80', 'font-size': 12, 'font-family': mono});
+      v.textContent = label(r[dk]); g.append(v);
       g.onclick = () => econOpen('country', r.tag);
       g.onkeydown = e => { if (e.key === 'Enter') econOpen('country', r.tag); };
-      svg.append(g);
     });
   } else {
     svg.setAttribute('viewBox', '0 0 1000 440');
     const top = list.slice(0, 11);
-    const rest = total - top.reduce((s, r) => s + r[vk], 0);
-    const slices = top.map(r => ({label: r.name, value: r[vk], colour: colourFor(r.tag), tag: r.tag}));
+    const rest = total - top.reduce((s, r) => s + r[dk], 0);
+    const slices = top.map(r => ({label: r.name, value: r[dk], colour: colourFor(r.tag), tag: r.tag}));
     if (rest > 0) slices.push({label: 'Other (' + (list.length - top.length) + ')', value: rest, colour: '#8A7A5A', tag: null});
     let a0 = -Math.PI / 2;
     const cx = 220, cy = 220, rad = 190;
@@ -9055,8 +9709,10 @@ function econDrawChart(shown) {
       const ly = 40 + k * 29;
       svg.append(el('rect', {x: 470, y: ly - 11, width: 16, height: 16, fill: s.colour}));
       const t = el('text', {x: 496, y: ly + 2, fill: '#F4E7CC', 'font-size': 14}); t.textContent = s.label; svg.append(t);
-      const p = el('text', {x: 760, y: ly + 2, fill: '#C9AC80', 'font-size': 13, 'font-family': 'IBM Plex Mono, monospace'});
-      p.textContent = `${(frac * 100).toFixed(1)}%  ${vc.fmt(s.value)}`; svg.append(p);
+      const p = el('text', {x: 985, y: ly + 2, fill: '#C9AC80', 'font-size': 13, 'text-anchor': 'end', 'font-family': mono});
+      p.textContent = label(s.value, true); svg.append(p);
+      let pw = 0; try { pw = p.getComputedTextLength(); } catch (e) { /* not drawn yet */ }
+      econFit(t, 985 - 496 - (pw || 150) - 16, 14);
       a0 = a1;
     });
   }
@@ -9137,6 +9793,8 @@ function econWorldSeries(key) {
   return econWorldSeries.memo[key] = out;
 }
 const ECON_HIST = [
+  ['gdp', 'GDP (estimated, 1990 $)', econMoney],
+  ['gdppc', 'GDP per capita (estimated, 1990 $)', econMoneyPc],
   ['share', 'Share of world output', v => v.toFixed(2) + '%'],
   ['output', 'Output', econNum],
   ['factory_output', 'Industrial output', econNum],
@@ -9158,7 +9816,9 @@ function econHistory(tag) {
     econ.histKey = sel.value;
     const def = ECON_HIST.find(h => h[0] === sel.value);
     const worldOut = sel.value === 'share' ? econWorldSeries('output') : null;
+    const usdKey = sel.value === 'gdp' || sel.value === 'gdppc';
     const pts = DATA.dates.map((d, i) => {
+      if (usdKey) { const row = econData(d).byTag.get(tag); return row ? [years[i], row[sel.value]] : null; }
       const v = econSer(tag, sel.value === 'share' ? 'output' : sel.value, i);
       if (v == null) return null;
       return [years[i], sel.value === 'share' ? (worldOut[i] > 0 ? v / worldOut[i] * 100 : 0) : v];
@@ -9247,7 +9907,8 @@ function econCountryPage(tag) {
   const prev = econ.stack.length > 1 ? econ.stack[econ.stack.length - 2] : null;
   const header = econH('div', {class: 'military-country-header'}, econBack(prev ? 'Back' : 'All countries'),
     nationFlag(tag), econH('h2', {text: nameOf(tag), style: 'color:' + colourFor(tag)}),
-    econH('span', {class: 'note', text: econ.date}));
+    econH('span', {class: 'note', text: econ.date}),
+    econH('button', {type: 'button', text: 'Country page →', onclick: () => openCountry(tag, econ.date)}));
   page.append(header);
   {
     const gov = econGovernment(tag, econ.date);
@@ -9259,13 +9920,22 @@ function econCountryPage(tag) {
     page.append(econH('p', {class: 'note', text: nameOf(tag) + ' has no economy recorded at this save.'}));
     return page;
   }
-  const pcRank = [...rows].sort((a, b) => b.pc - a.pc).findIndex(x => x.tag === tag) + 1;
+  const usdOn = econ.unit === 'usd';
+  const pcRank = econPlaces(rows, usdOn ? 'gdppc' : 'pc').get(tag), wRank = econPlaces(rows, usdOn ? 'gdp' : 'output').get(tag);
   const strip = econH('div', {class: 'military-strength-strip econ-strip'},
-    econTile('World rank', '#' + r.rank + ' of ' + rows.length),
-    econTile('Share of world output', r.share.toFixed(2) + '%'),
-    econTile('Output', econNum(r.output)),
-    econTile('Output per capita', r.pc.toFixed(3)),
-    econTile('Per capita rank', '#' + pcRank),
+    econTile('World rank', '#' + wRank + ' of ' + rows.length),
+    ...(usdOn ? [
+      econTile('Share of world GDP', r.gdpShare.toFixed(2) + '%'),
+      econTile('GDP (estimated)', econMoney(r.gdp)),
+      econTile('GDP per capita', econMoneyPc(r.gdppc)),
+      econTile('Per capita rank', '#' + pcRank),
+      econTile('Game output', econNum(r.output)),
+    ] : [
+      econTile('Share of world output', r.share.toFixed(2) + '%'),
+      econTile('Output', econNum(r.output)),
+      econTile('Output per capita', r.pc.toFixed(3)),
+      econTile('Per capita rank', '#' + pcRank),
+    ]),
     econTile('Prestige', econNum(r.prestige)),
     econTile('Treasury', econNum(r.treasury)),
     econTile('Daily income', econNum(r.income)),
@@ -9279,7 +9949,7 @@ function econCountryPage(tag) {
   page.append(strip);
 
   const split = (label, v, colour, wv) => econH('div', {class: 'econ-splitrow'},
-    econH('span', {text: label}), econH('span', {class: 'mono', text: `${econNum(v)} · ${r.output > 0 ? (v / r.output * 100).toFixed(1) : '0.0'}% · ${wv > 0 ? (v / wv * 100).toFixed(1) : '0.0'}% of world`}));
+    econH('span', {text: label}), econH('span', {class: 'mono', text: `${usdOn ? econMoney(v * econData(econ.date).k) : econNum(v)} · ${r.output > 0 ? (v / r.output * 100).toFixed(1) : '0.0'}% · ${wv > 0 ? (v / wv * 100).toFixed(1) : '0.0'}% of world`}));
   const bar = econH('div', {class: 'econ-split', role: 'img', 'aria-label': 'Industrial versus agricultural share of output'});
   const bi = econH('span'), br = econH('span');
   const fi = r.output > 0 ? r.factory / r.output * 100 : 0;
@@ -9289,7 +9959,9 @@ function econCountryPage(tag) {
   const comp = econSection('Output composition', bar,
     split('Industrial (factories)', r.factory, '#E7C464', world.factory),
     split('Agricultural (RGOs)', r.rgo, '#7FB069', world.rgo),
-    econH('p', {class: 'note', text: `Artisans made a further ${econNum(r.artisan)}; they are not counted in output. Output per capita is ${world.pc > 0 ? (r.pc / world.pc).toFixed(2) + '× the world average' : 'not comparable'}.`}));
+    econH('p', {class: 'note', text: usdOn
+      ? `The estimate adds ${econMoney(r.gdpO)} for subsistence and services (${econMoneyPc(econData(econ.date).floor)} for each of its people), which makes its GDP per capita ${world.gdppc > 0 ? (r.gdppc / world.gdppc).toFixed(2) + '× the world average' : 'not comparable'}. Artisans made a further ${econMoney(r.gdpA)}, not counted.`
+      : `Artisans made a further ${econNum(r.artisan)}; they are not counted in output. Output per capita is ${world.pc > 0 ? (r.pc / world.pc).toFixed(2) + '× the world average' : 'not comparable'}.`}));
   const budget = econSection('Budget', econDl([
     ['Daily income', econNum(r.income)], ['Daily expenses', econNum(r.expenses)],
     ['Daily balance', econSigned(r.balance), r.balance > 0 ? 'up' : r.balance < 0 ? 'down' : ''],
@@ -9446,6 +10118,7 @@ function econRender() {
   detail.hidden = !top;
   document.getElementById('econdate').textContent = econ.date;
   document.querySelectorAll('#econmodes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === econ.mode));
+  econSyncToolbar();
   document.getElementById('econ-countries').hidden = econ.mode !== 'countries';
   document.getElementById('econ-goods').hidden = econ.mode !== 'goods';
   document.getElementById('econ-countryonly').hidden = econ.mode !== 'countries';
@@ -9464,6 +10137,11 @@ function econInit() {
     econ.mode = b.dataset.mode; econ.q = ''; search.value = ''; econ.stack = []; econRender();
   });
   document.querySelectorAll('#econviews button').forEach(b => b.onclick = () => { econ.view = b.dataset.view; econDrawCountries(); });
+  document.querySelectorAll('#econunits button').forEach(b => b.onclick = () => {
+    econ.unit = b.dataset.unit; econSavePrefs(); econDrawColMenu(); econRender();
+  });
+  document.querySelectorAll('#econlabels button').forEach(b => b.onclick = () => { econ.labels = b.dataset.labels; econSavePrefs(); econDrawCountries(); });
+  document.getElementById('econmetric').onchange = e => { econ.key = e.target.value; econ.dir = -1; econ.page = 0; econDrawCountries(); };
   const size = document.getElementById('econsize');
   size.value = String(econ.size);
   size.onchange = () => { econ.size = Number(size.value); econ.page = 0; econSavePrefs(); econDrawCountries(); };
@@ -9510,6 +10188,806 @@ tabs.forEach((t, i) => {
   };
 });
 
+/* =============== MILITARY: rankings, commanders, technology =============== */
+/* Everything here is read from what the report already holds: the stacks drawn on the map (real strength, not
+   brigades x 3000), the per-save facts, the fleets, the tech tree and the battle records of the wars. */
+const MK_MEN = (MAP && MAP.regimentSize) || 3000;          // men in a brigade at full strength
+const mkInt = v => v == null ? '—' : Math.round(v).toLocaleString('en-US');
+const mkPct = (v, d = 1) => v == null ? '—' : v.toFixed(d) + '%';
+const mkOne = v => v == null ? '—' : v.toFixed(1);
+const mkId = id => document.getElementById(id);
+const mkFlagBox = tag => { const b = econH('span', {class: 'mk-flag'}); b.append(nationFlag(tag)); return b; };
+
+/* Men under arms by nation at one save: {tag: {men, brigades, types: {type: men}}}. A headcount is multiplied
+   like the population is (one game pop = POP_SCALE people), so a soldier share compares like with like. */
+const mkArmyCache = new Map();
+function mkArmy(date) {
+  if (mkArmyCache.has(date)) return mkArmyCache.get(date);
+  const out = new Map(), at = MAP && MAP.armies && MAP.armies[date];
+  if (at) for (const prov in at) for (const a of at[prov]) {
+    const tag = MAP.tags[a[0]]; if (!tag) continue;
+    let o = out.get(tag); if (!o) out.set(tag, o = {men: 0, brigades: 0, types: {}});
+    o.men += a[3] * POP_SCALE; o.brigades += a[1];
+    if (a[4]) for (const part of String(a[4]).split(';')) {
+      const [t, n] = part.split(':'); if (t) o.types[t] = (o.types[t] || 0) + (+n || 0) * POP_SCALE;
+    }
+  }
+  mkArmyCache.set(date, out); return out;
+}
+
+/* One row per nation that exists at the save. */
+const mkRowCache = new Map();
+function mkRows(date) {
+  if (mkRowCache.has(date)) return mkRowCache.get(date);
+  const facts = DATA.facts[date] || {}, army = mkArmy(date), haveMap = army.size > 0;
+  const rows = tagsAt(date).map(tag => {
+    const f = facts[tag] || {}, a = army.get(tag);
+    const brigades = f.brigades || 0, pop = f.total_pop || 0;
+    const full = MK_MEN * POP_SCALE;
+    let men, types;
+    if (haveMap) { men = a ? a.men : 0; types = a ? a.types : {}; }
+    else {                                                 // no map in this report: brigades at full strength
+      men = brigades * full; types = {};
+      const b = (DATA.brigades[tag] || {})[date] || {};
+      for (const t in b) types[t] = b[t] * full;
+    }
+    const counts = (DATA.ships[tag] || {})[date] || {};
+    const ships = Object.values(counts).reduce((s, n) => s + n, 0);
+    const stats = navalStats(tag, date);
+    const known = !!stats && Object.keys(counts).every(t => stats[t]);
+    const potential = ((f.brigade_cap || 0) + (f.mobilization_brigades || 0)) * full;
+    return {
+      tag, name: nameOf(tag, date), pop, men, types, brigades,
+      strength: haveMap && brigades > 0 ? Math.min(100, men / (brigades * full) * 100) : null,
+      pool: f.mobilization_pool == null ? null : f.mobilization_pool,
+      potential: potential || null,
+      per1000: pop > 0 ? men / pop * 1000 : null,
+      poolShare: pop > 0 && f.mobilization_pool != null ? f.mobilization_pool / pop * 100 : null,
+      armyTechs: f.army_techs == null ? null : f.army_techs,
+      navyTechs: f.navy_techs == null ? null : f.navy_techs,
+      counts, ships,
+      heavy: stats ? Object.keys(counts).reduce((s, t) => s + (stats[t] && stats[t].heavy ? counts[t] : 0), 0) : null,
+      power: known && ships ? fleetPower([tag], date, false, true) : (ships ? null : 0),
+      design: known && ships ? fleetPower([tag], date, false, false) : (ships ? null : 0),
+      shipsPerM: pop > 0 ? ships / (pop / 1e6) : null,
+      bases: econSer(tag, 'naval_base_levels', ctIdx(date)),
+      mobilised: !!f.is_mobilized,
+    };
+  });
+  mkRowCache.set(date, {rows, haveMap});
+  return mkRowCache.get(date);
+}
+/* the place of each nation by one figure, 1 = most, equal figures sharing a place */
+function mkPlaces(rows, key) { return econPlaces(rows, key); }
+
+const mk = {view: 'ledger', branch: 'army', chart: 'bars', metric: 'men', share: false, q: '', st: {key: 'men', dir: -1}, last: {key: 'men', dir: -1}};
+const MK_METRICS = {
+  army: [['men', 'Active soldiers', mkInt], ['brigades', 'Fielded brigades', mkInt], ['per1000', 'Soldiers per 1,000 people', mkOne],
+    ['pool', 'Mobilizable population', mkInt], ['poolShare', 'Mobilizable share of population', v => mkPct(v)],
+    ['potential', 'Potential soldiers (estimate)', mkInt], ['strength', 'Average brigade strength', v => mkPct(v, 0)], ['armyTechs', 'Army technologies', mkInt]],
+  navy: [['ships', 'Ships', mkInt], ['power', 'Fleet power (current)', fmtPower], ['design', 'Fleet power (full strength)', fmtPower],
+    ['heavy', 'Heavy hulls', mkInt], ['shipsPerM', 'Ships per million people', mkOne], ['bases', 'Naval base levels', mkInt], ['navyTechs', 'Naval technologies', mkInt]],
+};
+const MK_PERHEAD = new Set(['per1000', 'poolShare', 'shipsPerM']);
+const mkMetric = () => (MK_METRICS[mk.branch].find(m => m[0] === mk.metric) || MK_METRICS[mk.branch][0]);
+const mkTypes = () => mk.branch === 'army' ? DATA.regimentTypes : DATA.shipTypes;
+const mkTypeColour = t => seriesColour(mkTypes().indexOf(t));
+
+function mkSetView(v) {
+  mk.view = v;
+  document.querySelectorAll('#mkviews button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  mkId('miloverview').hidden = v !== 'ledger';
+  mkId('mkrank').hidden = v !== 'rank';
+  mkId('mkcmd').hidden = v !== 'cmd';
+  mkId('mktech').hidden = v !== 'tech';
+  if (v === 'rank') mkRankDraw(); else if (v === 'cmd') mkCmdDraw(); else if (v === 'tech') mkTechDraw();
+}
+
+/* ---------- rankings ---------- */
+function mkCols() {
+  const num = (key, label, fmt, title) => ({key, label, num: true, fmt, title});
+  const head = [{key: 'rank', label: '#', num: true, fmt: v => String(v), title: 'Place among all nations by the column the table is sorted on, largest first. Click to reverse the order.'},
+    {key: 'name', label: 'Nation', cell: r => econNationCell(r.tag)}];
+  return mk.branch === 'army' ? [...head,
+    num('men', 'Active soldiers', mkInt, 'Men in the army stacks at their real strength'),
+    num('brigades', 'Brigades', mkInt),
+    num('strength', 'Avg strength', v => mkPct(v, 0), 'Men in the field against full-strength brigades'),
+    num('pool', 'Mobilizable pop.', mkInt, 'People who could be called up'),
+    num('potential', 'Potential soldiers', mkInt, 'Professional brigade cap plus mobilization ceiling, at full strength'),
+    num('per1000', 'Soldiers per 1,000', mkOne, 'Active soldiers per thousand people (army-to-population ratio)'),
+    num('poolShare', 'Mobilizable share', v => mkPct(v), 'Mobilizable population as a share of all people'),
+    num('armyTechs', 'Army techs', mkInt)]
+  : [...head,
+    num('ships', 'Ships', mkInt), num('heavy', 'Heavy hulls', mkInt),
+    num('power', 'Fleet power', fmtPower, 'Current estimate: gun power x hull, at the fleet’s strength'),
+    num('design', 'Full-strength power', fmtPower),
+    num('shipsPerM', 'Ships per million', mkOne), num('bases', 'Naval base levels', mkInt), num('navyTechs', 'Naval techs', mkInt)];
+}
+
+function mkBars(svg, items, fmt, open) {
+  svg.textContent = '';
+  const rowH = 28, X0 = 318, MAXW = 500, peak = items[0].value;
+  svg.setAttribute('viewBox', `0 0 1000 ${items.length * rowH + 20}`);
+  items.forEach((r, k) => {
+    const y = 10 + k * rowH;
+    const g = el('g', {class: 'econ-bar', tabindex: 0, role: 'link', 'aria-label': `${r.name}: ${fmt(r.value)}`});
+    svg.append(g);
+    const tt = el('title'); tt.textContent = `${r.name}: ${fmt(r.value)}`; g.append(tt);
+    const nr = el('text', {x: 24, y: y + 17, class: 'ct-dim', 'font-size': 12, 'text-anchor': 'end', 'font-family': 'IBM Plex Mono, monospace'}); nr.textContent = String(k + 1); g.append(nr);
+    const src = flagSrc(r.tag, r.date);
+    if (src) g.append(el('image', {href: src, x: 32, y: y + 2, width: 30, height: 20, preserveAspectRatio: 'none'}));
+    else g.append(el('rect', {x: 32, y: y + 2, width: 30, height: 20, fill: colourFor(r.tag)}));
+    const nm = el('text', {x: 70, y: y + 17, class: 'ct-ink', 'font-size': 13}); nm.textContent = r.name; g.append(nm);
+    econFit(nm, X0 - 70 - 12, 13);
+    const w = Math.max(1, r.value / peak * MAXW);
+    g.append(el('rect', {x: X0, y: y + 3, width: w, height: 18, fill: colourFor(r.tag), opacity: .9}));
+    const v = el('text', {x: X0 + w + 8, y: y + 17, class: 'ct-dim', 'font-size': 12, 'font-family': 'IBM Plex Mono, monospace'});
+    v.textContent = fmt(r.value) + (r.side ? ' · ' + r.side : ''); g.append(v);
+    g.onclick = () => open(r.tag); g.onkeydown = e => { if (e.key === 'Enter') open(r.tag); };
+  });
+}
+function mkStack(svg, items, keys, share, open) {
+  svg.textContent = '';
+  const rowH = 28, X0 = 318, MAXW = 500, peak = Math.max(...items.map(r => r.total));
+  svg.setAttribute('viewBox', `0 0 1000 ${items.length * rowH + 20}`);
+  items.forEach((r, k) => {
+    const y = 10 + k * rowH;
+    const g = el('g', {class: 'econ-bar', tabindex: 0, role: 'link', 'aria-label': r.name}); svg.append(g);
+    const nr = el('text', {x: 24, y: y + 17, class: 'ct-dim', 'font-size': 12, 'text-anchor': 'end', 'font-family': 'IBM Plex Mono, monospace'}); nr.textContent = String(k + 1); g.append(nr);
+    const src = flagSrc(r.tag, r.date);
+    if (src) g.append(el('image', {href: src, x: 32, y: y + 2, width: 30, height: 20, preserveAspectRatio: 'none'}));
+    else g.append(el('rect', {x: 32, y: y + 2, width: 30, height: 20, fill: colourFor(r.tag)}));
+    const nm = el('text', {x: 70, y: y + 17, class: 'ct-ink', 'font-size': 13}); nm.textContent = r.name; g.append(nm);
+    econFit(nm, X0 - 70 - 12, 13);
+    const scale = share ? MAXW / r.total : MAXW / peak;
+    let x = X0;
+    keys.forEach(t => {
+      const v = r.parts[t]; if (!(v > 0)) return;
+      const w = v * scale;
+      const seg = el('rect', {x, y: y + 3, width: Math.max(.5, w), height: 18, fill: mkTypeColour(t)});
+      const tt = el('title'); tt.textContent = `${r.name} · ${gameName(t)}: ${mkInt(v)} (${(v / r.total * 100).toFixed(1)}%)`; seg.append(tt);
+      g.append(seg); x += w;
+    });
+    const lead = keys.reduce((m, t) => (r.parts[t] || 0) > (r.parts[m] || 0) ? t : m, keys[0]);
+    const lab = el('text', {x: x + 8, y: y + 17, class: 'ct-dim', 'font-size': 12, 'font-family': 'IBM Plex Mono, monospace'});
+    lab.textContent = mkInt(r.total) + (share ? ' · ' + gameName(lead) + ' ' + Math.round(r.parts[lead] / r.total * 100) + '%' : '');
+    g.append(lab);
+    g.onclick = () => open(r.tag); g.onkeydown = e => { if (e.key === 'Enter') open(r.tag); };
+  });
+}
+
+function mkRankDraw() {
+  const date = mkId('rksave').value, army = mk.branch === 'army';
+  const {rows, haveMap} = mkRows(date);
+  const open = tag => openCountry(tag, date);
+  // toolbar
+  document.querySelectorAll('#rkbranch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === mk.branch));
+  document.querySelectorAll('#rkchart button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === mk.chart));
+  document.querySelectorAll('#rkshare button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.s === 'share') === mk.share));
+  const sel = mkId('rkmetric');
+  if (sel.dataset.branch !== mk.branch) {
+    sel.replaceChildren(...MK_METRICS[mk.branch].map(m => new Option(m[1], m[0])));
+    sel.dataset.branch = mk.branch;
+    if (!MK_METRICS[mk.branch].some(m => m[0] === mk.metric)) mk.metric = MK_METRICS[mk.branch][0][0];
+  }
+  sel.value = mk.metric;
+  sel.hidden = mk.chart !== 'bars'; mkId('rkshare').hidden = mk.chart !== 'comp';
+  // the world in one line
+  const world = rows.reduce((w, r) => { w.men += r.men; w.brigades += r.brigades; w.ships += r.ships; w.heavy += r.heavy || 0;
+    w.pop += r.pop; w.pool += r.pool || 0; if (r.men > 0) w.armies++; if (r.ships > 0) w.fleets++; return w; },
+    {men: 0, brigades: 0, ships: 0, heavy: 0, pop: 0, pool: 0, armies: 0, fleets: 0});
+  const top = [...rows].sort((a, b) => army ? b.men - a.men : (b.power || 0) - (a.power || 0))[0];
+  const strip = mkId('rkstrip'); strip.replaceChildren(...(army ? [
+    econTile('Soldiers under arms', mkInt(world.men)), econTile('Brigades', mkInt(world.brigades)),
+    econTile('Soldiers per 1,000 people', mkOne(world.pop > 0 ? world.men / world.pop * 1000 : null)),
+    econTile('Mobilizable population', mkInt(world.pool)), econTile('Largest army', top && top.men > 0 ? top.name : null)]
+    : [econTile('Ships afloat', mkInt(world.ships)), econTile('Heavy hulls', mkInt(world.heavy)),
+    econTile('Nations with a fleet', mkInt(world.fleets)), econTile('Fleet power, all nations', fmtPower(rows.reduce((s, r) => s + (r.power || 0), 0))),
+    econTile('Strongest fleet', top && top.power > 0 ? top.name : null)]));
+  // the chart
+  const svg = mkId('rkchartsvg'), legend = mkId('rklegend'), note = mkId('rknote');
+  legend.replaceChildren();
+  if (mk.chart === 'bars') {
+    const m = mkMetric(), key = m[0], fmt = m[2];
+    let list = rows.filter(r => r[key] > 0);
+    const left = MK_PERHEAD.has(key) ? list.filter(r => r.pop < 250000).length : 0;
+    if (MK_PERHEAD.has(key)) list = list.filter(r => r.pop >= 250000);
+    list = list.sort((a, b) => b[key] - a[key]).slice(0, 25).map(r => ({tag: r.tag, name: r.name, value: r[key], date}));
+    if (!list.length) { svg.textContent = ''; svg.setAttribute('viewBox', '0 0 1000 80'); const t = el('text', {x: 500, y: 44, 'text-anchor': 'middle', class: 'ct-dim', 'font-size': 14}); t.textContent = 'Nothing to chart at this save.'; svg.append(t); }
+    else mkBars(svg, list, fmt, open);
+    note.textContent = `${m[1]}, the largest 25. Click a bar to open the nation.` + (left ? ` ${left} nation${left === 1 ? '' : 's'} under 250,000 people left out of a per-person figure.` : '')
+      + (army && !haveMap ? ' This report has no map, so soldiers are brigades at full strength.' : '');
+  } else {
+    const keys = mkTypes().filter(t => rows.some(r => (army ? r.types[t] : r.counts[t]) > 0));
+    const items = rows.map(r => {
+      const parts = {}; let total = 0;
+      for (const t of keys) { const v = (army ? r.types[t] : r.counts[t]) || 0; if (v > 0) { parts[t] = v; total += v; } }
+      return {tag: r.tag, name: r.name, parts, total, date};
+    }).filter(r => r.total > 0).sort((a, b) => b.total - a.total).slice(0, 18);
+    keys.sort((a, b) => rows.reduce((s, r) => s + ((army ? r.types[b] : r.counts[b]) || 0) - ((army ? r.types[a] : r.counts[a]) || 0), 0));
+    if (items.length) mkStack(svg, items, keys, mk.share, open); else svg.textContent = '';
+    keys.forEach(t => {
+      const tot = rows.reduce((s, r) => s + ((army ? r.types[t] : r.counts[t]) || 0), 0);
+      const chip = econH('span', {class: 'mk-chip'}, econH('i'), econH('span', {text: `${gameName(t)} · ${mkInt(tot)}`}));
+      chip.firstChild.style.background = mkTypeColour(t); legend.append(chip);
+    });
+    note.textContent = (army ? 'Soldiers' : 'Ships') + ' by ' + (army ? 'unit' : 'hull') + ' type, the 18 largest ' + (army ? 'armies' : 'fleets')
+      + (mk.share ? ', each drawn full width to show its mix. ' : ', drawn to a common scale. ') + 'The legend shows world totals.';
+  }
+  // the table
+  const rank = new Map(), basisKey = (() => { const c = mkCols().find(c => c.key === mk.st.key); return c && c.num && c.key !== 'rank' ? c.key : (army ? 'men' : 'ships'); })();
+  const q = mk.q.trim().toLowerCase();
+  const shown = rows.filter(r => !q || r.name.toLowerCase().includes(q) || r.tag.toLowerCase().includes(q));
+  const places = mkPlaces(rows, basisKey);
+  shown.forEach(r => { r.rank = places.get(r.tag) || null; });
+  rows.forEach(r => { if (!shown.includes(r)) r.rank = places.get(r.tag) || null; });
+  econTable(mkId('rktable'), mkCols(), shown, mk.st, r => open(r.tag), () => {
+    if (mk.st.key === 'rank') { mk.st.key = mk.last.key; mk.st.dir = -mk.last.dir; }
+    mk.last = {key: mk.st.key, dir: mk.st.dir}; mkRankDraw();
+  });
+  mkId('rkfoot').textContent = army
+    ? 'Soldiers are counted in people, the way the population is (one game pop is ' + POP_SCALE + ' people), at the strength the stacks really have, so a half-strength brigade counts as half. '
+      + 'Mobilizable population is everyone who could be called up; potential soldiers are the professional cap plus the mobilization ceiling, in brigades of ' + mkInt(MK_MEN * POP_SCALE) + '. '
+      + 'Ratios divide by total population; the chart leaves out nations under 250,000 people for a per-person figure, the table keeps them. Equal figures share a place.'
+    : 'Fleet power is gun power times hull over (1 − evasion), summed over every hull and weighted by the fleet’s strength and experience; it needs the mod’s unit files, and is blank without them. Heavy hulls are ironclads and bigger.';
+}
+
+/* ---------- commanders ---------- */
+const mkDK = s => { const p = String(s || '').split('.').map(Number); return (p[0] || 0) * 10000 + (p[1] || 0) * 100 + (p[2] || 0); };
+const mkUnits = s => String(s || '').split(';').reduce((n, p) => n + (+p.split(':')[1] || 0), 0);
+const mkCmd = {branch: 'land', q: '', open: null, st: {key: 'battles', dir: -1}, last: {key: 'battles', dir: -1}};
+/* Every named commander in the battle records up to a save. The saves list only the battles of each war, so this is
+   who has led an army into one, not the whole officer corps. */
+function mkCommanders(cut) {
+  const cutK = mkDK(cut), map = new Map();
+  for (const w of (DATA.wars || [])) for (const b of (w.battles || [])) {
+    if (!b.date || mkDK(b.date) > cutK) continue;
+    for (const att of [true, false]) {
+      const mine = att ? b.a : b.d, foe = att ? b.d : b.a;
+      if (!mine || !mine[1]) continue;
+      const key = mine[0] + '|' + mine[1] + '|' + (b.sea ? 1 : 0);
+      let c = map.get(key);
+      if (!c) map.set(key, c = {key, tag: mine[0], name: mine[1], sea: !!b.sea, battles: 0, wins: 0, lost: 0, inflicted: 0, men: 0, first: b.date, last: b.date, list: []});
+      const won = att ? !!b.won : !b.won, force = mkUnits(mine[3]);
+      c.battles++; if (won) c.wins++;
+      c.lost += mine[2] || 0; c.inflicted += foe ? (foe[2] || 0) : 0; c.men += force;
+      if (mkDK(b.date) < mkDK(c.first)) c.first = b.date;
+      if (mkDK(b.date) > mkDK(c.last)) c.last = b.date;
+      c.list.push({date: b.date, war: w.name, place: b.name, foe: foe ? foe[0] : '', foeLeader: foe ? foe[1] : '', won, force, lost: mine[2] || 0, inflicted: foe ? (foe[2] || 0) : 0});
+    }
+  }
+  const out = [...map.values()];
+  out.forEach(c => { c.rate = c.wins / c.battles * 100; c.avg = c.men / c.battles; c.ratio = c.lost > 0 ? c.inflicted / c.lost : null; c.list.sort((a, b) => mkDK(b.date) - mkDK(a.date)); });
+  return out;
+}
+function mkCmdDraw() {
+  const date = mkId('cmsave').value, sea = mkCmd.branch === 'sea';
+  document.querySelectorAll('#cmbranch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === mkCmd.branch));
+  const all = mkCommanders(date).filter(c => c.sea === sea);
+  const tsel = mkId('cmtag');
+  const tags = [...new Set(all.map(c => c.tag))].sort((a, b) => nameOf(a, date).localeCompare(nameOf(b, date)));
+  const keep = tsel.value;
+  tsel.replaceChildren(new Option('All nations', ''), ...tags.map(t => new Option(nameOf(t, date) + ' (' + t + ')', t)));
+  tsel.value = tags.includes(keep) ? keep : '';
+  const q = mkCmd.q.trim().toLowerCase();
+  const rows = all.filter(c => (!tsel.value || c.tag === tsel.value) && (!q || c.name.toLowerCase().includes(q)));
+  const best = [...rows].filter(c => c.battles >= 3).sort((a, b) => b.rate - a.rate || b.battles - a.battles)[0];
+  const busiest = [...rows].sort((a, b) => b.battles - a.battles)[0], deadliest = [...rows].sort((a, b) => b.inflicted - a.inflicted)[0];
+  mkId('cmstrip').replaceChildren(
+    econTile(sea ? 'Admirals on record' : 'Generals on record', mkInt(rows.length)),
+    econTile('Battles led', mkInt(rows.reduce((s, c) => s + c.battles, 0))),
+    econTile('Most battles', busiest ? busiest.name + ' · ' + busiest.battles : null),
+    econTile('Best record (3+ battles)', best ? best.name + ' · ' + best.rate.toFixed(0) + '%' : null),
+    econTile(sea ? 'Most ships sunk' : 'Most enemy casualties', deadliest ? deadliest.name + ' · ' + mkInt(deadliest.inflicted) : null));
+  const unit = sea ? 'ships' : 'men';
+  const cols = [
+    {key: 'rank', label: '#', num: true, fmt: String, title: 'Place by the column the table is sorted on. Click to reverse.'},
+    {key: 'name', label: sea ? 'Admiral' : 'General'},
+    {key: 'tag', label: 'Nation', cell: c => econNationCell(c.tag)},
+    {key: 'battles', label: 'Battles', num: true, fmt: mkInt}, {key: 'wins', label: 'Won', num: true, fmt: mkInt},
+    {key: 'rate', label: 'Win rate', num: true, fmt: v => mkPct(v, 0)},
+    {key: 'avg', label: 'Avg ' + unit + ' led', num: true, fmt: mkInt, title: 'Average size of the force he commanded, as the game counts it'},
+    {key: 'lost', label: sea ? 'Ships lost' : 'Own casualties', num: true, fmt: mkInt},
+    {key: 'inflicted', label: sea ? 'Enemy ships lost' : 'Enemy casualties', num: true, fmt: mkInt},
+    {key: 'ratio', label: 'Inflicted : suffered', num: true, fmt: v => v.toFixed(2)},
+    {key: 'last', label: 'Last battle', fmt: s => s, cell: c => document.createTextNode(c.last)}];
+  const basis = (() => { const c = cols.find(c => c.key === mkCmd.st.key); return c && c.num && c.key !== 'rank' ? c.key : 'battles'; })();
+  // econPlaces keys by nation, and a nation has many commanders, so work the places out here
+  const sorted = [...rows].sort((a, b) => b[basis] - a[basis]); let place = 0, prev = null;
+  sorted.forEach((c, k) => { if (c[basis] !== prev) { place = k + 1; prev = c[basis]; } c.rank = place; });
+  econTable(mkId('cmtable'), cols, rows, mkCmd.st, c => { mkCmd.open = mkCmd.open === c.key ? null : c.key; mkCmdDraw(); }, () => {
+    if (mkCmd.st.key === 'rank') { mkCmd.st.key = mkCmd.last.key; mkCmd.st.dir = -mkCmd.last.dir; }
+    mkCmd.last = {key: mkCmd.st.key, dir: mkCmd.st.dir}; mkCmdDraw();
+  });
+  const det = mkId('cmdetail'); det.replaceChildren();
+  const c = rows.find(x => x.key === mkCmd.open);
+  if (c) {
+    const head = econH('div', {class: 'military-country-header'}, nationFlag(c.tag), econH('h2', {text: c.name}),
+      econH('span', {class: 'note', text: nameOf(c.tag, date) + ' · ' + c.first + ' – ' + c.last}),
+      econH('button', {type: 'button', text: nameOf(c.tag, date) + ' →', onclick: () => openCountry(c.tag, date)}));
+    head.querySelector('h2').style.color = colourFor(c.tag);
+    const tbl = econH('table', {class: 'strength-ledger econ-ledger'});
+    tbl.append(econH('thead', null, econH('tr', null, ...['Date', 'War', 'Battle', 'Against', 'Result', sea ? 'Ships led' : 'Men led', sea ? 'Lost' : 'Casualties', 'Enemy lost']
+      .map((h, i) => econH('th', {text: h, class: i > 4 ? 'num' : ''})))));
+    const body = econH('tbody');
+    c.list.forEach(b => body.append(econH('tr', null,
+      econH('td', {text: b.date}), econH('td', {text: b.war}), econH('td', {text: b.place || '—'}),
+      econH('td', {text: (b.foe ? nameOf(b.foe, b.date) : '—') + (b.foeLeader ? ' · ' + b.foeLeader : '')}),
+      econH('td', {text: b.won ? 'Victory' : 'Defeat', class: b.won ? 'up' : 'down'}),
+      econH('td', {class: 'num', text: mkInt(b.force)}), econH('td', {class: 'num', text: mkInt(b.lost)}), econH('td', {class: 'num', text: mkInt(b.inflicted)}))));
+    tbl.append(body);
+    det.append(econH('div', {class: 'military-country-page'}, head, econH('div', {class: 'tablewrap econ-wrap'}, tbl)));
+  }
+  mkId('cmfoot').textContent = 'Click a commander for the battles behind the row. These are the commanders who appear in the war records of the saves, '
+    + 'so a general who never fought a recorded battle is not listed, and battles are counted once per side. Figures are the game’s own men and ships, as on the Wars tab, '
+    + 'and are not multiplied for population scale. A battle with no named commander is left out.';
+}
+
+/* ---------- military technology ---------- */
+const mkTech = {area: 'army', tags: []};
+const mkFirstCache = new Map();
+/* the first save in which each tech shows up for a nation: when it was learned, to within a save */
+function mkTechFirst(tag) {
+  if (mkFirstCache.has(tag)) return mkFirstCache.get(tag);
+  const seen = new Map(), by = DATA.techsBy[tag] || {};
+  for (const d of DATA.dates) for (const i of (by[d] || [])) if (!seen.has(i)) seen.set(i, d);
+  mkFirstCache.set(tag, seen); return seen;
+}
+const mkTechKeyIdx = new Map((DATA.techOrder || []).map((k, i) => [k, i]));
+function mkTechGroups(area) {
+  const tree = TECH && TECH.tree && TECH.tree[area] || [];
+  // only techs some save has seen: the tree also lists the 1900s ones nobody in a campaign of this span reaches
+  return tree.map(g => {
+    const techs = g.techs.filter(t => mkTechKeyIdx.has(t.key));
+    const label = techs.length ? (DATA.techMeta[mkTechKeyIdx.get(techs[0].key)] || [])[1] : null;
+    return {label: label || gameName(g.area), techs};
+  }).filter(g => g.techs.length);
+}
+const mkNumFx = v => { const n = parseFloat(v); return Number.isFinite(n) && /^[-+]?[0-9.]+%?$/.test(String(v).trim()) ? n : null; };
+function mkTechDraw() {
+  const date = mkId('tcsave').value, area = mkTech.area, tags = mkTech.tags.filter(t => tagsAt(date).includes(t));
+  document.querySelectorAll('#tcbranch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.b === area));
+  const sum = mkId('tcsummary'), mat = mkId('tcmatrix'); sum.replaceChildren(); mat.replaceChildren();
+  if (!TECH) { sum.append(econH('p', {class: 'note', text: 'This report has no technology tree.'})); return; }
+  if (!tags.length) { sum.append(econH('p', {class: 'note', text: 'Pick two or more nations to compare.'})); return; }
+  const groups = mkTechGroups(area), have = new Map(tags.map(t => [t, techResearched(t, date)]));
+  const headRow = () => econH('tr', null, econH('th', {text: ''}), ...tags.map(t => { const th = econH('th', {class: 'num'}, econNationCell(t)); th.firstChild.onclick = () => openCountry(t, date); return th; }));
+  // group totals
+  const total = groups.reduce((s, g) => s + g.techs.length, 0);
+  const t1 = econH('table', {class: 'strength-ledger econ-ledger mk-tech'});
+  t1.append(econH('thead', null, headRow()));
+  const b1 = econH('tbody');
+  groups.forEach(g => b1.append(econH('tr', null, econH('td', {text: g.label}), ...tags.map(t => {
+    const n = g.techs.filter(x => have.get(t).has(x.key)).length;
+    const td = econH('td', {class: 'num'}, econH('span', {class: 'mk-meter'}, econH('i')), econH('b', {text: n + '/' + g.techs.length}));
+    td.querySelector('i').style.width = (n / g.techs.length * 100) + '%'; return td; }))));
+  const all = econH('tr', {class: 'mk-total'}, econH('td', {text: area === 'army' ? 'Army technologies' : 'Naval technologies'}),
+    ...tags.map(t => { const n = groups.reduce((s, g) => s + g.techs.filter(x => have.get(t).has(x.key)).length, 0); return econH('td', {class: 'num', text: n + '/' + total}); }));
+  b1.append(all); t1.append(b1);
+  // what the researched techs add up to
+  const fx = new Map(), unlocks = new Map(tags.map(t => [t, []]));
+  const sums = new Map(tags.map(t => [t, new Map()]));
+  groups.forEach(g => g.techs.forEach(x => (x.effects || []).forEach(([label, value]) => {
+    const n = mkNumFx(value);
+    if (n == null) { if (/^(Activate|Unit)/.test(label)) tags.forEach(t => { if (have.get(t).has(x.key)) unlocks.get(t).push(gameName(value)); }); return; }
+    if (!fx.has(label)) fx.set(label, /%$/.test(String(value)) ? '%' : '');
+    tags.forEach(t => { if (have.get(t).has(x.key)) sums.get(t).set(label, (sums.get(t).get(label) || 0) + n); });
+  })));
+  const t2 = econH('table', {class: 'strength-ledger econ-ledger mk-tech'});
+  t2.append(econH('thead', null, headRow()));
+  const b2 = econH('tbody');
+  [...fx.keys()].sort().forEach(label => {
+    const vals = tags.map(t => sums.get(t).get(label) || 0), max = Math.max(...vals), min = Math.min(...vals);
+    b2.append(econH('tr', null, econH('td', {text: label}), ...tags.map((t, k) => {
+      const v = vals[k], td = econH('td', {class: 'num' + (tags.length > 1 && max !== min && v === max ? ' mk-best' : ''), text: (v > 0 ? '+' : '') + (Math.round(v * 100) / 100) + fx.get(label)});
+      return td; })));
+  });
+  b2.append(econH('tr', null, econH('td', {text: 'Unlocks'}), ...tags.map(t => econH('td', {class: 'mk-unlock', text: [...new Set(unlocks.get(t))].join(', ') || '—'}))));
+  t2.append(b2);
+  sum.append(econH('h3', {class: 'mk-h', text: 'Researched, by field'}), econH('div', {class: 'tablewrap econ-wrap'}, t1),
+    econH('h3', {class: 'mk-h', text: 'What those technologies add up to'}), econH('div', {class: 'tablewrap econ-wrap'}, t2),
+    econH('p', {class: 'note', text: 'Effects are the researched techs’ own modifiers added together as the game lists them (a supply or organisation figure is the sum of the steps, not a percentage of anything). Inventions are rolled separately and are not counted. The best figure in a row is marked.'}));
+  // every tech
+  const t3 = econH('table', {class: 'strength-ledger econ-ledger mk-tech mk-matrix'});
+  t3.append(econH('thead', null, econH('tr', null, econH('th', {text: 'Technology'}), econH('th', {class: 'num', text: 'Year'}), ...tags.map(t => econH('th', {class: 'num', text: nameOf(t, date)})))));
+  const b3 = econH('tbody');
+  groups.forEach(g => {
+    b3.append(econH('tr', {class: 'mk-group'}, econH('td', {colspan: 2 + tags.length, text: g.label})));
+    g.techs.forEach(x => b3.append(econH('tr', null, econH('td', {text: x.name || gameName(x.key)}), econH('td', {class: 'num', text: x.year || '—'}),
+      ...tags.map(t => {
+        const on = have.get(t).has(x.key), d = on ? mkTechFirst(t).get(mkTechKeyIdx.get(x.key)) : null;
+        const yr = d ? parseInt(d, 10) : null;
+        return econH('td', {class: 'num ' + (on ? 'mk-yes' : 'mk-no'), text: on ? (yr && d !== (ctSpan(t) || [])[0] ? '✓ ' + yr : '✓') : '·', title: on && d ? 'First seen in the ' + d + ' save' : ''});
+      }))));
+  });
+  t3.append(b3);
+  mat.append(econH('h3', {class: 'mk-h', text: 'Technology by technology'}), econH('div', {class: 'tablewrap econ-wrap'}, t3),
+    econH('p', {class: 'note', text: 'A tick is a technology the nation has at the chosen save; the year beside it is the first save that showed it, accurate to about half a year. There is no year where the nation already had it when it first appeared.'}));
+}
+
+function mkInit() {
+  const fill = id => { const s = mkId(id); DATA.dates.forEach(d => s.append(new Option(d, d))); s.value = DATA.lastDate; return s; };
+  const rk = fill('rksave'), cm = fill('cmsave'), tc = fill('tcsave');
+  document.querySelectorAll('#mkviews button').forEach(b => b.onclick = () => mkSetView(b.dataset.v));
+  // a report with no battles or no tech tree has nothing behind those two views
+  if (!(DATA.wars || []).some(w => (w.battles || []).length)) document.querySelector('#mkviews [data-v=cmd]').hidden = true;
+  if (!TECH) document.querySelector('#mkviews [data-v=tech]').hidden = true;
+  rk.onchange = () => mkRankDraw();
+  document.querySelectorAll('#rkbranch button').forEach(b => b.onclick = () => {
+    mk.branch = b.dataset.b; mk.st = {key: mk.branch === 'army' ? 'men' : 'ships', dir: -1}; mk.last = {...mk.st};
+    mk.metric = MK_METRICS[mk.branch][0][0]; mkRankDraw(); });
+  document.querySelectorAll('#rkchart button').forEach(b => b.onclick = () => { mk.chart = b.dataset.c; mkRankDraw(); });
+  document.querySelectorAll('#rkshare button').forEach(b => b.onclick = () => { mk.share = b.dataset.s === 'share'; mkRankDraw(); });
+  mkId('rkmetric').onchange = e => { mk.metric = e.target.value; mkRankDraw(); };
+  mkId('rkfind').oninput = e => { mk.q = e.target.value; mkRankDraw(); };
+  cm.onchange = () => mkCmdDraw();
+  document.querySelectorAll('#cmbranch button').forEach(b => b.onclick = () => { mkCmd.branch = b.dataset.b; mkCmd.open = null; mkCmdDraw(); });
+  mkId('cmtag').onchange = () => mkCmdDraw();
+  mkId('cmfind').oninput = e => { mkCmd.q = e.target.value; mkCmdDraw(); };
+  tc.onchange = () => { mkTechPicker.refresh(); mkTechDraw(); };
+  document.querySelectorAll('#tcbranch button').forEach(b => b.onclick = () => { mkTech.area = b.dataset.b; mkTechDraw(); });
+  mkTech.tags = biggestAt(DATA.lastDate, 'army_techs', 5);
+  mkTechPicker = makePicker(mkId('pick-mktech'), tagPickerCfg(mkTech.tags, sel => { mkTech.tags = sel; if (mk.view === 'tech') mkTechDraw(); }, () => tc.value));
+}
+let mkTechPicker = null;
+
+/* =============== COUNTRIES: one page for each nation =============== */
+const ct = {tag: null, date: null};
+const ctIdx = date => DATA.dates.indexOf(date);
+const ctFact = (tag, date) => (DATA.facts[date] || {})[tag] || {};
+const ctGP = date => ((DATA.greatPowers || {})[date] || []).map(e => Array.isArray(e) ? e[0] : e);
+const ctRank = (rows, key, tag) => econPlaces(rows, key).get(tag);
+
+/* the saves a nation holds land in, first to last */
+function ctSpan(tag) {
+  let a = null, b = null;
+  for (const d of DATA.dates) if ((ctFact(tag, d).provinces || 0) > 0) { if (!a) a = d; b = d; }
+  return a ? [a, b] : null;
+}
+function ctNearest(tag, date) {
+  const here = (ctFact(tag, date).provinces || 0) > 0;
+  if (here) return date;
+  const at = ctIdx(date); let best = null;
+  DATA.dates.forEach((d, i) => { if ((ctFact(tag, d).provinces || 0) > 0 && (best === null || Math.abs(i - at) < Math.abs(best - at))) best = i; });
+  return best === null ? date : DATA.dates[best];
+}
+
+/* a small line chart of one figure across every save, with the chosen save marked; click to move there */
+function ctChart(title, getter, fmt, colour) {
+  const pts = [];
+  DATA.dates.forEach((d, i) => { const v = getter(d, i); if (typeof v === 'number' && isFinite(v)) pts.push({d, i, y: +DATA.years[i], v}); });
+  const box = econH('div', {class: 'ib econ-box ct-chart'});
+  const now = pts.find(p => p.d === ct.date);
+  box.append(econH('div', {class: 'ibtitle', text: title + (now ? ' · ' + fmt(now.v) : '')}));
+  if (pts.length < 2) { box.append(econH('p', {class: 'note ct-pad', text: 'Not enough saves to draw a line.'})); return box; }
+  const W2 = 420, H2 = 130, L = 10, R = 10, T = 16, B = 22;
+  const y0 = pts[0].y, y1 = pts[pts.length - 1].y;
+  let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+  if (lo > 0 && lo < hi * 0.6) lo = 0;
+  if (hi === lo) hi = lo + 1;
+  const X = y => L + (y1 === y0 ? .5 : (y - y0) / (y1 - y0)) * (W2 - L - R), Y = v => T + (1 - (v - lo) / (hi - lo)) * (H2 - T - B);
+  const svg = el('svg', {viewBox: `0 0 ${W2} ${H2}`, class: 'ct-svg', role: 'img', 'aria-label': title});
+  const line = pts.map((p, k) => (k ? 'L' : 'M') + X(p.y).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('');
+  svg.append(el('path', {d: line + `L${X(y1).toFixed(1)} ${H2 - B}L${X(y0).toFixed(1)} ${H2 - B}Z`, fill: colour, opacity: .16}));
+  svg.append(el('path', {d: line, fill: 'none', stroke: colour, 'stroke-width': 1.8}));
+  svg.append(el('line', {x1: L, x2: W2 - R, y1: H2 - B, y2: H2 - B, class: 'ct-axis'}));
+  const t1 = el('text', {x: L, y: H2 - 6, class: 'ct-dim', 'font-size': 11}); t1.textContent = String(Math.floor(y0)); svg.append(t1);
+  const t2 = el('text', {x: W2 - R, y: H2 - 6, class: 'ct-dim', 'font-size': 11, 'text-anchor': 'end'}); t2.textContent = String(Math.floor(y1)); svg.append(t2);
+  const t3 = el('text', {x: L, y: 11, class: 'ct-dim', 'font-size': 11}); t3.textContent = 'peak ' + fmt(Math.max(...pts.map(p => p.v))); svg.append(t3);
+  if (now) {
+    svg.append(el('line', {x1: X(now.y), x2: X(now.y), y1: T - 4, y2: H2 - B, class: 'ct-now'}));
+    svg.append(el('circle', {cx: X(now.y), cy: Y(now.v), r: 3.5, fill: colour, stroke: '#fff', 'stroke-width': 1}));
+  }
+  const step = (W2 - L - R) / Math.max(1, pts.length - 1);
+  pts.forEach(p => {
+    const hit = el('rect', {x: X(p.y) - step / 2, y: T - 4, width: step, height: H2 - T - B + 4, fill: 'transparent', class: 'ct-hit'});
+    const tt = el('title'); tt.textContent = `${p.d} · ${fmt(p.v)}`; hit.append(tt);
+    hit.onclick = () => { ct.date = p.d; ctSync(); ctRender(); };
+    svg.append(hit);
+  });
+  box.append(svg);
+  return box;
+}
+
+function ctTile(label, value, sub, cls) {
+  return econH('div', null, econH('div', {class: 'tb-label', text: label}),
+    econH('div', {class: 'military-stat ' + (cls || ''), text: value == null ? '—' : value}),
+    sub ? econH('div', {class: 'ct-sub', text: sub}) : null);
+}
+const ctPlace = (n, of) => n ? '#' + n + ' of ' + of : null;
+const ctBarRow = (label, v, total, colour, extra) => {
+  const row = econH('div', {class: 'ct-barrow'}, econH('span', {class: 'ct-bl', text: label}),
+    econH('span', {class: 'ct-bt'}, econH('i')), econH('span', {class: 'ct-bv', text: extra}));
+  row.querySelector('i').style.cssText = `width:${total > 0 ? Math.max(.5, v / total * 100) : 0}%;background:${colour}`;
+  return row;
+};
+const ctBox = (title, ...kids) => econSection(title, ...kids);
+const ctDl = rows => econDl(rows.filter(r => r[1] != null && r[1] !== ''));
+const ctLink = (text, fn) => econH('button', {type: 'button', class: 'ct-link', text, onclick: fn});
+
+/* ---- the jumps to the other tabs ---- */
+function ctGoEconomy(tag, date) {
+  const s = mkId('econsave'); s.value = date; econ.date = date; econ.page = 0; econ.stack = [];
+  selectTab('tab-economy'); econRender(); econOpen('country', tag);
+}
+function ctGoMilitary(tag, date) {
+  mkSetView('ledger');
+  fleetSave.value = date; milPicker.refresh();
+  militaryCountry = tag; overviewBranch = 'army';
+  milPicker.set([...new Set([...milTags, tag])]);
+  document.getElementById('overview-army').click();
+  selectTab('tab-military'); refreshMilitaryCountry();
+}
+function ctGoTech(tag, date) {
+  const ts = mkId('techsave'), tt = mkId('techtag'); if (!ts || !tt) return;
+  ts.value = date; if (ts.onchange) ts.onchange();
+  tt.value = tag; if (tt.onchange) tt.onchange();
+  selectTab('tab-tech');
+}
+function ctGoPopulation(tag, date) {
+  if ([...popSave.options].some(o => o.value === date)) popSave.value = date;
+  selectTab('tab-pops'); drawPopTable(); openPopulationCountry(tag);
+}
+function ctGoRank(tag, date, branch) {
+  mkId('rksave').value = date; mk.branch = branch; mk.st = {key: branch === 'army' ? 'men' : 'ships', dir: -1}; mk.last = {...mk.st};
+  mk.metric = MK_METRICS[branch][0][0]; mk.q = ''; mkId('rkfind').value = '';
+  selectTab('tab-military'); mkSetView('rank');
+}
+
+/* ---- the page ---- */
+function ctRender() {
+  const host = mkId('ctpage'); host.replaceChildren();
+  const tag = ct.tag, date = ct.date, i = ctIdx(date), f = ctFact(tag, date);
+  const eco = econData(date), r = eco.byTag.get(tag), world = eco.world;
+  const S = key => ctSerOf(tag, key, i);
+  const prev = i > 0 ? ctSerOf(tag, 'total_pop', i - 1) : null;
+  const present = (f.provinces || 0) > 0 && r;
+  const span = ctSpan(tag);
+  mkId('ctwho').textContent = nameOf(tag, date);
+  const head = econH('div', {class: 'ct-head'});
+  const flag = nationFlag(tag); flag.classList.add('ct-flag');
+  const title = econH('div', {class: 'ct-title'});
+  const h = econH('h2', {text: nameOf(tag, date)}); h.style.color = colourFor(tag);
+  const gov = econGovernment(tag, date), pc = f.primary_culture;
+  const sub = econH('div', {class: 'econ-sub'});
+  sub.innerHTML = [gov ? `<b>${gov}</b>` : '', pc ? `${cultureName(pc)} nation` : '', tag, date].filter(Boolean).join(' &middot; ');
+  title.append(h, sub);
+  head.append(flag, title);
+  // badges
+  const badges = econH('div', {class: 'ct-badges'});
+  const gps = ctGP(date), gpAt = gps.indexOf(tag);
+  if (gpAt >= 0) badges.append(econH('span', {class: 'ct-badge gp', text: 'Great Power · #' + (gpAt + 1)}));
+  else if (present) badges.append(econH('span', {class: 'ct-badge', text: 'Not a Great Power'}));
+  if (isPlayer(tag) && f.is_player) badges.append(econH('span', {class: 'ct-badge', text: 'Player nation'}));
+  const rel = present && MAP && MAP.subjects ? ctRelations(tag, date) : {over: null, subjects: []};
+  if (rel.over) badges.append(econH('span', {class: 'ct-badge', text: POP_SUBJECT_KINDS[rel.over.kind] + ' of ' + nameOf(rel.over.tag, date)}));
+  else if (present) badges.append(econH('span', {class: 'ct-badge', text: 'Independent'}));
+  if (rel.subjects.length) badges.append(econH('span', {class: 'ct-badge', text: rel.subjects.length + (rel.subjects.length === 1 ? ' subject' : ' subjects')}));
+  if (f.is_mobilized) badges.append(econH('span', {class: 'ct-badge war', text: 'Mobilized'}));
+  title.append(badges);
+  head.append(econH('div', {class: 'ct-jumps'},
+    ctLink('Economy', () => ctGoEconomy(tag, date)), ctLink('Military', () => ctGoMilitary(tag, date)),
+    ctLink('Technology', () => ctGoTech(tag, date)), ctLink('Population map', () => ctGoPopulation(tag, date)),
+    ctLink('Trends', () => { nationsPicker.set([tag]); selectTab('tab-compare'); showCompareView('trends'); })));
+  host.append(head);
+  if (!present) {
+    const near = ctNearest(tag, date);
+    host.append(econH('p', {class: 'note', text: nameOf(tag, date) + ' holds no land in the ' + date + ' save.' + (span ? ` It does between ${span[0]} and ${span[1]}.` : ' It holds none in any save.')}));
+    if (span && near !== date) host.append(ctLink('Go to the ' + near + ' save', () => { ct.date = near; ctSync(); ctRender(); }));
+    return;
+  }
+  const army = mkRows(date), mr = army.rows.find(x => x.tag === tag) || {};
+  const n = eco.rows.length, N = army.rows.length;
+  // tiles
+  const lit = r.literacy == null ? null : r.literacy * 100;
+  const litRank = ctRank(eco.rows.filter(x => x.literacy != null), 'literacy', tag);
+  host.append(econH('div', {class: 'military-strength-strip econ-strip ct-tiles'},
+    ctTile('Population', econNum(r.pop), ctPlace(ctRank(eco.rows, 'pop', tag), n)),
+    ctTile('Literacy', lit == null ? null : lit.toFixed(1) + '%', ctPlace(litRank, n)),
+    ctTile('Prestige', econNum(r.prestige), ctPlace(ctRank(eco.rows, 'prestige', tag), n)),
+    ctTile('GDP · estimated', econMoney(r.gdp), ctPlace(ctRank(eco.rows, 'gdp', tag), n)),
+    ctTile('GDP per capita', econMoneyPc(r.gdppc), ctPlace(ctRank(eco.rows.filter(x => x.pop >= 250000), 'gdppc', tag), n) ),
+    ctTile('Industry', econNum(f.factory_levels || 0) + ' levels', ctPlace(ctRank(eco.rows.map(x => ({tag: x.tag, v: (ctFact(x.tag, date).factory_levels || 0)})), 'v', tag), n)),
+    ctTile('Soldiers', mkInt(mr.men), ctPlace(mr.men > 0 ? ctRank(army.rows, 'men', tag) : null, N)),
+    ctTile('Fleet', mkInt(mr.ships) + ' ships', ctPlace(mr.ships > 0 ? ctRank(army.rows, 'ships', tag) : null, N)),
+    ctTile('Technologies', econNum(r.techs), ctPlace(ctRank(eco.rows, 'techs', tag), n))));
+  /* government and standing */
+  const govRows = [['Government', gov || null], ['Great Power status', gpAt >= 0 ? 'Great Power, rank ' + (gpAt + 1) : 'Not among the eight Great Powers'],
+    ['Primary culture', pc ? cultureName(pc) : null], ['Accepted cultures', f.accepted_pct == null ? null : f.accepted_pct.toFixed(1) + '% of people'],
+    ['Prestige', econNum(r.prestige)], ['Infamy', S('infamy') == null ? null : S('infamy').toFixed(1)],
+    ['Average militancy', f.avg_militancy == null ? null : f.avg_militancy.toFixed(2)], ['Average consciousness', f.avg_consciousness == null ? null : f.avg_consciousness.toFixed(2)],
+    ['Provinces', econNum(f.provinces || 0)], ['In saves', span ? span[0] + ' – ' + span[1] : null]];
+  const changes = ctGovHistory(tag), gpRuns = ctGPHistory(tag);
+  const govBox = ctBox('Government and standing', ctDl(govRows),
+    changes.length > 1 ? econH('div', null, econH('h3', {class: 'mk-h', text: 'Governments through the campaign'}),
+      econH('ul', {class: 'ct-list'}, ...changes.slice(-10).map(c => econH('li', null, econH('b', {text: c.date.split('.')[0]}), ' ' + c.name)))) : null,
+    gpRuns ? econH('p', {class: 'note', text: gpRuns}) : null,
+    ctNames(tag),
+    econH('p', {class: 'note', text: 'Ruling party and the reforms passed are not stored in this report yet.'}));
+  /* population */
+  const cultures = ((DATA.cultures[tag] || {})[date] || []).slice(0, 8), poptot = r.pop;
+  const types = Object.entries((DATA.pops[tag] || {})[date] || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const strata = [['Poor', S('pop_poor'), '#B5473A'], ['Middle', S('pop_middle'), '#E7C464'], ['Rich', S('pop_rich'), '#7FB069']].filter(s => s[1] > 0);
+  const stTot = strata.reduce((s, x) => s + x[1], 0);
+  const popBox = ctBox('Population', ctDl([['People', econNum(r.pop)], ['Without colonies', f.pop_noncolonial == null ? null : econNum(f.pop_noncolonial)],
+    ['Literacy', lit == null ? null : lit.toFixed(1) + '%'], ['Starving', f.starving_pct == null ? null : f.starving_pct.toFixed(2) + '%'],
+    ['Life needs unmet', f.life_unmet_pct == null ? null : f.life_unmet_pct.toFixed(1) + '%'], ['Since the previous save', prev ? ((r.pop - prev) >= 0 ? '+' : '−') + econNum(Math.abs(r.pop - prev)) + ' (' + ((r.pop / prev - 1) * 100).toFixed(2) + '%)' : null]]),
+    cultures.length ? econH('h3', {class: 'mk-h', text: 'Cultures'}) : null,
+    ...cultures.map(c => ctBarRow(cultureName(c[0]) + (c[2] ? ' ✓' : ''), c[1], poptot, c[2] ? '#7FB069' : '#B08D3F', `${econNum(c[1])} · ${(c[1] / poptot * 100).toFixed(1)}%`)),
+    cultures.length ? econH('p', {class: 'note', text: '✓ marks an accepted culture.'}) : null,
+    types.length ? econH('h3', {class: 'mk-h', text: 'Occupations'}) : null,
+    ...types.map(([t, v]) => ctBarRow(gameName(t), v, poptot, seriesColour(DATA.popTypes.indexOf(t)), `${econNum(v)} · ${(v / poptot * 100).toFixed(1)}%`)),
+    stTot > 0 ? econH('h3', {class: 'mk-h', text: 'Wealth'}) : null,
+    ...strata.map(s => ctBarRow(s[0], s[1], stTot, s[2], `${(s[1] / stTot * 100).toFixed(1)}%`)));
+  /* economy */
+  const fi = r.output > 0 ? r.factory / r.output * 100 : 0;
+  const split = econH('div', {class: 'econ-split'}, econH('span'), econH('span'));
+  split.children[0].style.cssText = `width:${fi}%;background:#E7C464`; split.children[1].style.cssText = `width:${r.output > 0 ? 100 - fi : 0}%;background:#7FB069`;
+  const ecoBox = ctBox('Economy', ctDl([['GDP (estimated, 1990 $)', econMoney(r.gdp)], ['GDP per capita', econMoneyPc(r.gdppc)],
+    ['Share of world GDP', r.gdpShare.toFixed(2) + '%'], ['Game output', econNum(r.output)], ['Output per capita', r.pc.toFixed(3)],
+    ['Treasury', econNum(r.treasury)], ['Daily income', econNum(r.income)], ['Daily expenses', econNum(r.expenses)],
+    ['Daily balance', econSigned(r.balance), r.balance > 0 ? 'up' : r.balance < 0 ? 'down' : ''],
+    ['Factories', econNum(r.factories) + ' (' + econNum(f.factory_levels || 0) + ' levels)'], ['Railways', S('railroad_levels') == null ? null : econNum(S('railroad_levels')) + ' levels']]),
+    econH('h3', {class: 'mk-h', text: 'Where the output comes from'}), split,
+    econH('div', {class: 'econ-splitrow'}, econH('span', {text: 'Industrial (factories)'}), econH('span', {class: 'mono', text: `${econNum(r.factory)} · ${fi.toFixed(1)}%`})),
+    econH('div', {class: 'econ-splitrow'}, econH('span', {text: 'Agricultural (RGOs)'}), econH('span', {class: 'mono', text: `${econNum(r.rgo)} · ${(r.output > 0 ? 100 - fi : 0).toFixed(1)}%`})),
+    econH('p', {class: 'note', text: 'Dollar figures are an estimate in 1990 international dollars (see the Economy tab).'}));
+  /* military */
+  const types2 = Object.entries(mr.types || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const ships = Object.entries(mr.counts || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const cmds = mkCommanders(date).filter(c => c.tag === tag).sort((a, b) => b.battles - a.battles).slice(0, 5);
+  const milBox = ctBox('Military', ctDl([['Soldiers under arms', mkInt(mr.men)], ['Brigades', mkInt(mr.brigades)], ['Average strength', mr.strength == null ? null : mkPct(mr.strength, 0)],
+    ['Soldiers per 1,000 people', mkOne(mr.per1000)], ['Mobilizable population', mkInt(mr.pool)], ['Potential soldiers', mkInt(mr.potential)],
+    ['Ships', mkInt(mr.ships)], ['Naval bases', mr.bases == null ? null : econNum(mr.bases) + ' levels, ' + econNum(S('ports') || 0) + ' ports'], ['Fleet power', mr.power == null ? null : fmtPower(mr.power)],
+    ['Army / naval techs', (mr.armyTechs == null ? '—' : mr.armyTechs) + ' / ' + (mr.navyTechs == null ? '—' : mr.navyTechs)]]),
+    types2.length ? econH('h3', {class: 'mk-h', text: 'Army by unit type'}) : null,
+    ...types2.map(([t, v]) => ctBarRow(gameName(t), v, mr.men, mkTypeColourFor('army', t), `${mkInt(v)} · ${(v / mr.men * 100).toFixed(1)}%`)),
+    ships.length ? econH('h3', {class: 'mk-h', text: 'Fleet'}) : null,
+    ...ships.map(([t, v]) => ctBarRow(gameName(t), v, mr.ships, mkTypeColourFor('navy', t), mkInt(v))),
+    cmds.length ? econH('h3', {class: 'mk-h', text: 'Commanders on record'}) : null,
+    cmds.length ? econH('ul', {class: 'ct-list'}, ...cmds.map(c => econH('li', null, econH('b', {text: c.name}), ` ${c.sea ? 'admiral' : 'general'} · ${c.battles} battle${c.battles === 1 ? '' : 's'}, ${c.wins} won`))) : null,
+    econH('div', {class: 'ct-actions'}, ctLink('Military dossier', () => ctGoMilitary(tag, date)), ctLink('Rank against the world', () => ctGoRank(tag, date, 'army'))));
+  /* technology */
+  const have = techResearched(tag, date);
+  const cats = TECH ? Object.keys(TECH.tree) : [];
+  const techRows = cats.map(cat => {
+    const list = TECH.tree[cat].flatMap(g => g.techs).filter(t => mkTechKeyIdx.has(t.key));
+    return [(TECH.categories || {})[cat] || econTitle(cat), list.filter(t => have.has(t.key)).length, list.length, cat];
+  });
+  const recent = [];
+  if (TECH) {
+    const first = mkTechFirst(tag), since = i - 4;                  // about two years of saves
+    for (const [idx, d] of first) { const k = ctIdx(d); if (k > since && k <= i && k > 0) recent.push([DATA.techOrder[idx], d]); }
+  }
+  const nameOfTech = key => { for (const cat of cats) for (const g of TECH.tree[cat]) { const t = g.techs.find(x => x.key === key); if (t) return t.name || gameName(key); } return gameName(key); };
+  const techBox = ctBox('Technology', ctDl([['Technologies', econNum(r.techs)], ['Army', mr.armyTechs == null ? null : String(mr.armyTechs)], ['Navy', mr.navyTechs == null ? null : String(mr.navyTechs)]]),
+    ...techRows.map(([label, n2, tot, cat]) => ctBarRow(label, n2, tot, seriesColour(cats.indexOf(cat)), `${n2}/${tot}`)),
+    recent.length ? econH('h3', {class: 'mk-h', text: 'Learned in the last two years'}) : null,
+    recent.length ? econH('ul', {class: 'ct-list'}, ...recent.slice(0, 10).map(([k, d]) => econH('li', null, econH('b', {text: d.split('.').slice(0, 2).join('.')}), ' ' + nameOfTech(k)))) : null,
+    econH('div', {class: 'ct-actions'}, ctLink('Open the technology tree', () => ctGoTech(tag, date))));
+  /* diplomacy and wars */
+  const wars = ctWars(tag, date);
+  const succ = (DATA.succession || {})[tag];
+  const dipBox = ctBox('Diplomacy and wars',
+    ctDl([['Standing', rel.over ? POP_SUBJECT_KINDS[rel.over.kind] + ' of ' + nameOf(rel.over.tag, date) : 'Independent'],
+      ['Subjects', rel.subjects.length ? String(rel.subjects.length) : 'None'], ['At war now', wars.now.length ? String(wars.now.length) : 'No'],
+      ['Wars so far', String(wars.all.length)]]),
+    rel.over ? econH('p', {class: 'note'}, ctTagButton(rel.over.tag, date), ' holds this nation as a ' + POP_SUBJECT_KINDS[rel.over.kind] + '.') : null,
+    rel.subjects.length ? econH('h3', {class: 'mk-h', text: 'Subjects'}) : null,
+    rel.subjects.length ? econH('ul', {class: 'ct-list'}, ...rel.subjects.map(s => econH('li', null, ctTagButton(s.tag, date), ' · ' + POP_SUBJECT_KINDS[s.kind]))) : null,
+    succ ? econH('p', {class: 'note', text: `Formed ${succ.date} from ${succ.from.map(([t, sh]) => nameOf(t, succ.date) + ' (' + Math.round(sh * 100) + '%)').join(', ')}.`}) : null,
+    wars.all.length ? econH('h3', {class: 'mk-h', text: wars.now.length ? 'At war' : 'Recent wars'}) : null,
+    wars.all.length ? ctWarTable(tag, date, wars.now.length ? wars.now : wars.all.slice(-6).reverse()) : null,
+    econH('p', {class: 'note', text: 'Alliances, guarantees and spheres of influence are not stored in this report yet.'}));
+  host.append(econH('div', {class: 'ct-grid'}, govBox, popBox, ecoBox, milBox, techBox, dipBox));
+  /* over time */
+  const gdpAt = (d) => { const row = econData(d).byTag.get(tag); return row ? row.gdp : null; };
+  host.append(econH('h2', {class: 'ct-h2', text: 'Over the campaign'}),
+    econH('p', {class: 'note ct-nomargin', text: 'Click a line to move the page to that save.'}),
+    econH('div', {class: 'ct-charts'},
+      ctChart('Population', (d, k) => ctSerOf(tag, 'total_pop', k), econNum, '#E7C464'),
+      ctChart('GDP · estimated', gdpAt, econMoney, '#7FB069'),
+      ctChart('Literacy', (d, k) => { const v = ctSerOf(tag, 'avg_literacy', k); return v == null ? null : v * 100; }, v => v.toFixed(1) + '%', '#6FA8DC'),
+      ctChart('Prestige', (d, k) => ctSerOf(tag, 'prestige', k), econNum, '#D98F4E'),
+      ctChart('Brigades', (d, k) => ctSerOf(tag, 'brigades', k), econNum, '#B5473A'),
+      ctChart('Ships', (d, k) => ctSerOf(tag, 'ships', k), econNum, '#6C8EBF')));
+}
+const ctSerOf = (tag, key, i) => econSer(tag, key, i);
+const mkTypeColourFor = (branch, t) => seriesColour((branch === 'army' ? DATA.regimentTypes : DATA.shipTypes).indexOf(t));
+const ctTagButton = (tag, date) => econH('button', {type: 'button', class: 'ct-tagbtn', text: nameOf(tag, date), onclick: () => openCountry(tag, date)});
+
+/* puppets, unions and substates of a nation, and who holds it */
+function ctRelations(tag, date) {
+  const idx = MAP.tags.indexOf(tag), rows = (MAP.subjects || {})[date] || [];
+  const out = {over: null, subjects: []};
+  for (const [o, s, k] of rows) {
+    if (s === idx && !out.over) out.over = {tag: MAP.tags[o], kind: k};
+    if (o === idx) out.subjects.push({tag: MAP.tags[s], kind: k});
+  }
+  out.subjects.sort((a, b) => nameOf(a.tag, date).localeCompare(nameOf(b.tag, date)));
+  return out;
+}
+function ctGovHistory(tag) {
+  const out = []; let last = null;
+  for (const d of DATA.dates) {
+    if (!(ctFact(tag, d).provinces > 0)) continue;
+    const g = econGovernment(tag, d); if (g && g !== last) { out.push({date: d, name: g}); last = g; }
+  }
+  return out;
+}
+function ctGPHistory(tag) {
+  const years = DATA.dates.filter(d => ctGP(d).includes(tag));
+  if (!years.length) return '';
+  const best = DATA.dates.reduce((m, d) => { const k = ctGP(d).indexOf(tag); return k >= 0 && (m === null || k < m.k) ? {k, d} : m; }, null);
+  return `A Great Power in ${years.length} of ${DATA.dates.length} saves (${years[0].split('.')[0]}–${years[years.length - 1].split('.')[0]}); highest rank ${best.k + 1} in ${best.d.split('.')[0]}.`;
+}
+function ctNames(tag) {
+  const h = (DATA.nameHistory || {})[tag]; if (!h) return null;
+  const seq = []; let last = null;
+  for (const d of DATA.dates) { const nm = h[d]; if (nm && nm !== last) { seq.push([d.split('.')[0], nm]); last = nm; } }
+  if (seq.length < 2) return null;
+  return econH('p', {class: 'note', text: 'Names: ' + seq.map(([y, nm]) => `${nm} (${y})`).join(' → ')});
+}
+/* the wars a nation was in, up to a save */
+function ctWars(tag, date) {
+  const cutK = mkDK(date), all = [], now = [];
+  for (const w of (DATA.wars || [])) {
+    const att = (w.attackers || []).includes(tag), def = (w.defenders || []).includes(tag);
+    if (!att && !def) continue;
+    if (mkDK(w.start) > cutK) continue;
+    const row = {w, att};
+    all.push(row);
+    if (!w.end || mkDK(w.end) >= cutK) now.push(row);
+  }
+  all.sort((a, b) => mkDK(a.w.start) - mkDK(b.w.start));
+  return {all, now};
+}
+function ctWarTable(tag, date, rows) {
+  const tbl = econH('table', {class: 'strength-ledger econ-ledger mini-wars'});
+  tbl.append(econH('thead', null, econH('tr', null, ...['War', 'Against', 'Years'].map(h => econH('th', {text: h})))));
+  const body = econH('tbody');
+  rows.forEach(({w, att}) => {
+    const foes = (att ? w.defenders : w.attackers) || [];
+    const end = w.end ? w.end.split('.')[0] : 'now';
+    body.append(econH('tr', null,
+      econH('td', null, econH('span', {text: (w.name || '').trim()}), econH('span', {class: 'military-delta', text: att ? 'attacker' : 'defender'})),
+      econH('td', {text: foes.slice(0, 3).map(t => nameOf(t, date)).join(', ') + (foes.length > 3 ? ' +' + (foes.length - 3) : '')}),
+      econH('td', {text: w.start.split('.')[0] === end ? end : w.start.split('.')[0] + '–' + end})));
+  });
+  tbl.append(body);
+  return econH('div', {class: 'tablewrap econ-wrap'}, tbl);
+}
+
+/* ---- the toolbar ---- */
+function ctSync() {
+  const sel = mkId('cttag'), dt = mkId('ctsave');
+  dt.value = ct.date;
+  sel.replaceChildren(...[...DATA.tags].sort((a, b) => nameOf(a, ct.date).localeCompare(nameOf(b, ct.date)))
+    .map(t => { const o = new Option((nameOf(t, ct.date) === t ? t : `${nameOf(t, ct.date)} · ${t}`) + ((ctFact(t, ct.date).provinces || 0) > 0 ? '' : '  (not in this save)'), t); return o; }));
+  sel.value = ct.tag;
+  const k = ctIdx(ct.date);
+  mkId('ctprev').disabled = k <= 0; mkId('ctnext').disabled = k >= DATA.dates.length - 1;
+}
+function openCountry(tag, date) {
+  ct.tag = tag; if (date) ct.date = date;
+  const near = ctNearest(tag, ct.date); if (near !== ct.date && date == null) ct.date = near;
+  selectTab('tab-country'); ctSync(); ctRender();
+  const tabEl = mkId('tab-country'); if (tabEl && tabEl.scrollIntoView) tabEl.scrollIntoView({block: 'start'});
+}
+function ctInit() {
+  const dt = mkId('ctsave'); DATA.dates.forEach(d => dt.append(new Option(d, d)));
+  ct.date = DATA.lastDate;
+  const gp = ctGP(ct.date);
+  ct.tag = PLAYER_TAGS.find(t => (ctFact(t, ct.date).provinces || 0) > 0) || gp[0] || largestBy('total_pop');
+  dt.onchange = () => { ct.date = dt.value; ctSync(); ctRender(); };
+  mkId('cttag').onchange = () => { ct.tag = mkId('cttag').value; ctRender(); };
+  mkId('ctprev').onclick = () => { const k = ctIdx(ct.date); if (k > 0) { ct.date = DATA.dates[k - 1]; ctSync(); ctRender(); } };
+  mkId('ctnext').onclick = () => { const k = ctIdx(ct.date); if (k < DATA.dates.length - 1) { ct.date = DATA.dates[k + 1]; ctSync(); ctRender(); } };
+  searchSelect(mkId('cttag'), 'search nations');
+  ctSync();
+  ctRender();
+}
+
 goodsPicker.set(topMovers(6));
 drawChart();
 drawMilPies(); drawMilTable();
@@ -9521,6 +10999,7 @@ searchSelect(document.getElementById('poptag'), 'search nations');
 drawMarketTable();
 drawSupply();
 econInit();
+mkInit(); ctInit();
 searchSelect(document.getElementById('prodgood'), 'search goods');
 if (TECH) drawTechTree();
 if (WARS.length) drawWarTable();
@@ -9666,6 +11145,8 @@ for (const source of document.querySelectorAll('figure > svg, #mapcanvas')) {
     finally { button.disabled = false; }
   };
 }
+
+
 
 window.campaign = DATA;
 })().catch(bootFailed);
