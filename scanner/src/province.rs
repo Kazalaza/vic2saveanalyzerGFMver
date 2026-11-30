@@ -138,6 +138,36 @@ pub(crate) struct Pop<'a> {
     pub(crate) life: Option<&'a [u8]>,
     /// An artisan pop's output for the day, which is what it sells.
     pub(crate) production_income: Option<&'a [u8]>,
+    /// The inside of the pop's `ideology = { 3=15.9 4=30.4 ... }` block.
+    pub(crate) ideology: Option<&'a [u8]>,
+}
+
+/// The most ideologies a pop's block is read for: the numbers the game gives
+/// them run from 1, and a mod has a handful.
+pub(crate) const IDEOLOGIES: usize = 16;
+
+/// `3=15.99 4=30.45 ...`, however the lines are laid out: (number, percent).
+pub(crate) fn parse_ideology(body: &[u8]) -> Vec<(usize, f64)> {
+    let mut out = Vec::new();
+    let mut words = body
+        .split(|&c| c.is_ascii_whitespace() || c == b'=')
+        .filter(|w| !w.is_empty());
+    while let Some(k) = words.next() {
+        if k == b"}" || k == b"{" {
+            break;
+        }
+        let Some(v) = words.next() else { break };
+        if v == b"}" {
+            break;
+        }
+        if is_number_b(k) && is_number_b(v) {
+            let n = to_int_b(k);
+            if n >= 1 && (n as usize) <= IDEOLOGIES {
+                out.push((n as usize, to_float_b(v)));
+            }
+        }
+    }
+    out
 }
 
 /// Every top-level block, as (key, content start, stop).
@@ -222,8 +252,12 @@ pub(crate) struct Scan {
     /// One row per owned province that holds people: (province, its biggest
     /// culture, its biggest religion, `layer_pack`). The map layers read it.
     pub(crate) layers: Vec<(i64, Sym, Sym, i64)>,
-    /// (province, railroad level, fort level) for the same provinces.
-    pub(crate) extra: Vec<(i64, i64, i64)>,
+    /// (province, railroad level, fort level, what its RGO and artisans made
+    /// in a day, in hundredths) for the same provinces.
+    pub(crate) extra: Vec<(i64, i64, i64, i64)>,
+    /// (province, each ideology's share of its people in thousandths, from
+    /// ideology number 1 up) for the same provinces.
+    pub(crate) ideology: Vec<(i64, Vec<i64>)>,
 }
 
 /// A province's figures in one number: its pops (up to 2^26), its literacy in
@@ -343,6 +377,18 @@ pub(crate) fn read_province(
                     slot.life = Some(trim_end_b(value));
                 } else if key == b"production_income" {
                     slot.production_income = Some(trim_end_b(value));
+                } else if key == b"ideology" {
+                    // A block: its numbers sit on lines of their own, which
+                    // the line scan above never stops at, so read it here.
+                    if let Some(open) = find(bytes, b"{", end, bytes.len()) {
+                        if open < stop {
+                            if let Some(close) = find(bytes, b"}", open, bytes.len()) {
+                                if close <= stop {
+                                    slot.ideology = Some(&bytes[open + 1..close]);
+                                }
+                            }
+                        }
+                    }
                 } else {
                     // Culture by elimination: a field the game does not name,
                     // whose value is not a number. The value must also begin
@@ -499,6 +545,7 @@ pub(crate) fn accumulate(
     let mut province_literate = 0.0;
     let mut by_culture: Vec<(Sym, i64)> = Vec::new();
     let mut by_religion: Vec<(Sym, i64)> = Vec::new();
+    let mut by_ideology = [0.0f64; IDEOLOGIES + 1];
 
     for pop in &pops {
         if let Some(id) = pop.id {
@@ -552,6 +599,11 @@ pub(crate) fn accumulate(
             nat.soldier_pops_at.entry(pid).or_default().push(size);
         }
         province_pop += size;
+        if let Some(body) = pop.ideology {
+            for (n, v) in parse_ideology(body) {
+                by_ideology[n] += v * size as f64 / 100.0;
+            }
+        }
         if let Some(life) = pop.life {
             let got = to_float_b(life);
             if got < 1.0 {
@@ -585,7 +637,15 @@ pub(crate) fn accumulate(
         let none = names::intern(b"");
         scan.layers.push((pid, c.map_or(none, |x| x.0), r.map_or(none, |x| x.0),
             layer_pack(province_pop, province_literate / province_pop as f64, share(c), share(r))));
-        scan.extra.push((pid, railroad as i64, fort as i64));
+        let made = rgo_income + pops.iter().map(|p| p.production_income.map_or(0.0, to_float_b)).sum::<f64>();
+        scan.extra.push((pid, railroad as i64, fort as i64, (made * 100.0).round() as i64));
+        let mut shares: Vec<i64> = (1..=IDEOLOGIES)
+            .map(|n| (by_ideology[n] / province_pop as f64 * 1000.0).round() as i64)
+            .collect();
+        while shares.last() == Some(&0) {
+            shares.pop();
+        }
+        scan.ideology.push((pid, shares));
     }
     let nat = scan.nations.get_mut(owner).unwrap();
     if province_pop > 0 {
@@ -605,7 +665,7 @@ mod tests {
 
     fn scan() -> Scan {
         Scan { world_pop: 0, owners: Vec::new(), names: Vec::new(), nations: FxMap::default(), pop_ids: Vec::new(),
-               pop_kinds: Vec::new(), seen: Vec::new(), layers: Vec::new(), extra: Vec::new() }
+               pop_kinds: Vec::new(), seen: Vec::new(), layers: Vec::new(), extra: Vec::new(), ideology: Vec::new() }
     }
 
     /// As `PROVINCE_FIELDS` reads a pop: a field with no value is no field,

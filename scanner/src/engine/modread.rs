@@ -2425,6 +2425,26 @@ pub fn export(path: &str) -> D<J> {
     put("flag_roots", J::List(r.flag_roots()));
     put("map_bmp", J::Str(if has_map { bmp } else { String::new() }));
     put("map_csv", J::Str(if has_map { csv } else { String::new() }));
+    // A mod that brings its own provinces often leaves the relief files to the game: look in the map's own folder, then
+    // the game's, then the mod's.
+    let find_relief = |n: &str| -> String {
+        let mut roots = vec![r.map_source()];
+        if let Some(b) = &r.base {
+            roots.push(b.clone());
+        }
+        roots.push(r.path.clone());
+        for root in roots {
+            let f = joins(&root, &["map", n]);
+            if is_file(&f) {
+                return f;
+            }
+        }
+        String::new()
+    };
+    let (topology, heightmap) = (find_relief("topology.bmp"), find_relief("heightmap.bmp"));
+    let (relief, relief2) = if !topology.is_empty() { (topology, heightmap) } else { (heightmap, String::new()) };
+    put("height_bmp", J::Str(if has_map { relief } else { String::new() }));
+    put("height_bmp2", J::Str(if has_map { relief2 } else { String::new() }));
     Ok(J::Obj(out))
 }
 

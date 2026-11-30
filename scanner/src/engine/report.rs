@@ -356,6 +356,28 @@ fn build_map(m: &Mod, parsed: &[Kept1], scale: i64) -> Option<MapOut> {
         push_json_float(o, xy[1]);
         o.push(']');
     });
+    // The game's relief bitmap, grey and shrunk, for the globe's shading; none when the game has no readable one.
+    let (hw, hh, hg) = mapflags::height_grid(&m.height_bmp, 1024);
+    if hw > 0 {
+        j.push_str(",\"heights\":{\"w\":");
+        push_int(&mut j, hw);
+        j.push_str(",\"h\":");
+        push_int(&mut j, hh);
+        j.push_str(",\"data\":\"");
+        crate::deflate::base64_into(&mut j, &hg);
+        j.push_str("\"}");
+    }
+    // The other relief file, when there are two: the fit to the Earth uses whichever of them follows real relief better.
+    let (hw2, hh2, hg2) = mapflags::height_grid(&m.height_bmp2, 1024);
+    if hw2 > 0 {
+        j.push_str(",\"heights2\":{\"w\":");
+        push_int(&mut j, hw2);
+        j.push_str(",\"h\":");
+        push_int(&mut j, hh2);
+        j.push_str(",\"data\":\"");
+        crate::deflate::base64_into(&mut j, &hg2);
+        j.push_str("\"}");
+    }
     j.push_str(",\"names\":");
     // Every named province, not only those with a unit position: a mod that
     // adds provinces (GFM adds thousands) may not give the new ones one, and

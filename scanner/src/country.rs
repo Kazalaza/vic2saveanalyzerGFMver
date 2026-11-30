@@ -353,6 +353,8 @@ pub struct Country {
     pub state_names: Vec<(String, Vec<i64>)>,
     /// (province, factory levels in its state), for states that have any.
     pub state_factories: Vec<(i64, i64)>,
+    /// (province, what its state's factories made in a day, in hundredths).
+    pub state_factory_income: Vec<(i64, i64)>,
     pub colonial_provinces: Vec<i64>,
     pub colonial_level: Vec<(i64, i64)>,
     pub factory_count: i64,
@@ -790,16 +792,20 @@ pub fn read_country(bytes: &[u8], at: usize, stop: usize, tag: &str,
                     }
                     if let Some(v) = d.get(b"state_buildings") {
                         let mut here = 0i64;
+                        let mut made = 0.0f64;
                         for bld in sub_blocks(v) {
                             out.factory_count += 1;
                             let lv = to_int_or(bld.text(b"level"), 1);
                             out.factory_levels += lv;
                             here += lv;
-                            out.factory_income += to_float_or(bld.text(b"last_income"), 0.0);
+                            let income = to_float_or(bld.text(b"last_income"), 0.0);
+                            out.factory_income += income;
+                            made += income;
                         }
                         if here > 0 {
                             for pid in &ids_all {
                                 out.state_factories.push((*pid, here));
+                                out.state_factory_income.push((*pid, (made * 100.0).round() as i64));
                             }
                         }
                     }

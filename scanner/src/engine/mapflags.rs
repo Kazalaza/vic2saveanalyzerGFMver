@@ -112,6 +112,80 @@ pub fn province_raster(bmp: &str, csv: &str, scale: i64) -> (i64, i64, Vec<(i64,
     (out_w, out_h, runs)
 }
 
+
+/// The game's relief bitmap (`topology.bmp`, or `heightmap.bmp`) as a grey grid of at most `max_w` columns,
+/// (width, height, bytes top row first), or (0, 0, []) when there is none or it is not a format read here.
+/// 8-bit files with a palette are taken by the palette's brightness, 24-bit by theirs; a box average
+/// brings it down, so a thin ridge is not lost to skipping.
+pub fn height_grid(path: &str, max_w: i64) -> (i64, i64, Vec<u8>) {
+    let none = (0, 0, Vec::new());
+    if path.is_empty() {
+        return none;
+    }
+    let data = match std::fs::read(path) {
+        Ok(d) => d,
+        Err(_) => return none,
+    };
+    if data.len() < 54 || &data[..2] != b"BM" {
+        return none;
+    }
+    let u32at = |i: usize| u32::from_le_bytes(data[i..i + 4].try_into().unwrap());
+    let offset = u32at(10) as usize;
+    let dib = u32at(14) as usize;
+    let width = i32::from_le_bytes(data[18..22].try_into().unwrap()) as i64;
+    let raw_h = i32::from_le_bytes(data[22..26].try_into().unwrap()) as i64;
+    let bpp = u16::from_le_bytes(data[28..30].try_into().unwrap()) as i64;
+    let compression = u32at(30);
+    if compression != 0 || width <= 0 || raw_h == 0 || !(bpp == 8 || bpp == 24 || bpp == 32) {
+        return none;
+    }
+    let height = raw_h.abs();
+    let stride = (((width * bpp + 31) / 32) * 4) as usize;
+    if offset + stride * height as usize > data.len() {
+        return none;
+    }
+    let mut grey = [0u8; 256];
+    if bpp == 8 {
+        let table = 14 + dib;
+        for i in 0..256 {
+            let at = table + i * 4;
+            grey[i] = if at + 2 < data.len() && at < offset {
+                let (b, g, r) = (data[at] as u32, data[at + 1] as u32, data[at + 2] as u32);
+                ((r * 30 + g * 59 + b * 11) / 100) as u8
+            } else {
+                i as u8
+            };
+        }
+    }
+    let step = ((width + max_w - 1) / max_w).max(1);
+    let (ow, oh) = (width / step, height / step);
+    if ow < 2 || oh < 2 {
+        return none;
+    }
+    let mut out = vec![0u8; (ow * oh) as usize];
+    for oy in 0..oh {
+        for ox in 0..ow {
+            let mut sum = 0u32;
+            for dy in 0..step {
+                let sy = oy * step + dy;
+                let row = sy as usize;      // the file's first row is the top, as `province_raster` reads it
+                for dx in 0..step {
+                    let sx = (ox * step + dx) as usize;
+                    sum += match bpp {
+                        8 => grey[data[offset + row * stride + sx] as usize] as u32,
+                        _ => {
+                            let at = offset + row * stride + sx * (bpp as usize / 8);
+                            (data[at + 2] as u32 * 30 + data[at + 1] as u32 * 59 + data[at] as u32 * 11) / 100
+                        }
+                    };
+                }
+            }
+            out[(oy * ow + ox) as usize] = (sum / (step * step) as u32) as u8;
+        }
+    }
+    (ow, oh, out)
+}
+
 fn b36(mut n: i64, out: &mut String) {
     const D: &[u8; 36] = b"0123456789abcdefghijklmnopqrstuvwxyz";
     if n <= 0 {
