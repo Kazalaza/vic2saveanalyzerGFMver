@@ -717,6 +717,7 @@ fn read_province(text_: &[u8], at: usize, pid: i64, pop_types: &[Vec<u8>], mob_t
         pops,
         rgo_income,
         rgo_goods: rgo_goods.as_deref(),
+        rgo_jobs: Vec::new(),
         name: pname,
     };
     accumulate(parts, pid, mob_types, scan, rules, referenced, groups);

@@ -201,7 +201,7 @@ pub fn parse_block<'a>(tok: &mut Tokens<'a>, skip: &[&[u8]]) -> Value<'a> {
 /// existing duplicate-key representation preserves malformed/reference
 /// blocks and the ordering of repeated regiments, ships and embarked armies.
 #[derive(Clone, Copy)]
-enum Shape { All, State, Factory, Units, Regiment, Pop, Ship }
+enum Shape { All, State, Factory, Employment, Employees, JobPop, Units, Regiment, Pop, Ship }
 
 impl Shape {
     fn field(self, key: &[u8]) -> Option<Shape> {
@@ -210,7 +210,14 @@ impl Shape {
             (All, _) => Some(All),
             (State, b"provinces" | b"is_colonial" | b"name") => Some(All),
             (State, b"state_buildings") => Some(Factory),
-            (Factory, b"level" | b"last_income") => Some(All),
+            (Factory, b"building" | b"level" | b"last_income" | b"subsidised") => Some(All),
+            // Who works a factory: employment={ state_province_id=N employees={
+            //   { province_pop_id={ province_id=N index=N type=N } count=N } ... } }
+            (Factory, b"employment") => Some(Employment),
+            (Employment, b"employees") => Some(Employees),
+            (Employees, b"province_pop_id") => Some(JobPop),
+            (Employees, b"count") => Some(All),
+            (JobPop, b"type") => Some(All),
             (Units, b"location") => Some(All),
             (Units, b"army" | b"navy") => Some(Units),
             (Units, b"regiment") => Some(Regiment),
@@ -328,6 +335,19 @@ fn to_int_or(s: Option<&[u8]>, fallback: i64) -> i64 {
     }
 }
 
+/// One factory of a state: where (the state's first province), what, how big,
+/// how many work in it, what it made in a day (hundredths) and whether the
+/// state subsidises it (1) or not (0).
+#[derive(Clone, Debug)]
+pub struct Plant {
+    pub province: i64,
+    pub kind: Sym,
+    pub level: i64,
+    pub workers: i64,
+    pub income: i64,
+    pub subsidised: i64,
+}
+
 /// Everything a country block says, in the analyzer's own terms.
 #[derive(Default)]
 pub struct Country {
@@ -339,6 +359,9 @@ pub struct Country {
     pub reforms: Vec<(Sym, Sym)>,
     pub accepted_cultures: Vec<Sym>,
     pub country_flags: Vec<String>,
+    /// `upper_house`: (ideology, share) as the save lists them, and every `active_party` (party numbers).
+    pub upper_house: Vec<(String, f64)>,
+    pub active_parties: Vec<i64>,
     pub modifiers: Vec<Sym>,
     pub goods_supply: Vec<(String, f64)>,
     /// `domestic_supply_pool`: what the country offers the world market.
@@ -357,6 +380,10 @@ pub struct Country {
     pub state_factory_income: Vec<(i64, i64)>,
     pub colonial_provinces: Vec<i64>,
     pub colonial_level: Vec<(i64, i64)>,
+    /// Every factory the country's states hold, one by one.
+    pub plants: Vec<Plant>,
+    /// Who works the country's factories: (pop type, workers), summed.
+    pub plant_jobs: Vec<(Sym, i64)>,
     pub factory_count: i64,
     pub factory_levels: i64,
     /// Σ the factories' `last_income`, and the day's income and expenses.
@@ -550,9 +577,11 @@ pub struct Tables<'a> {
     pub army_techs: &'a [String],
     pub navy_techs: &'a [String],
     pub reform_keys: &'a [String],
+    /// The mod's pop types in the order the save numbers them from 1.
+    pub pop_types: &'a [Vec<u8>],
 }
 
-const STATE_SKIP: &[&[u8]] = &[b"employment", b"stockpile", b"id"];
+const STATE_SKIP: &[&[u8]] = &[b"stockpile", b"id"];
 const UNIT_SKIP: &[&[u8]] = &[b"id", b"leader"];
 
 const SCALARS: &[(&[u8], &str)] = &[
@@ -561,6 +590,15 @@ const SCALARS: &[(&[u8], &str)] = &[
     (b"civilized", "civilized"),
     (b"government", "government"),
     (b"capital", "capital"),
+];
+/// The laws and dates of a country's politics, kept as text beside `SCALARS`.
+const POLITICS: &[(&[u8], &str)] = &[
+    (b"last_election", "last_election"),
+    (b"vote_franschise", "vote_franschise"),
+    (b"upper_house_composition", "upper_house_composition"),
+    (b"voting_system", "voting_system"),
+    (b"citizens_rights", "citizens_rights"),
+    (b"political_parties", "political_parties"),
 ];
 const NUMERICS: &[(&[u8], &str)] = &[
     (b"prestige", "prestige"),
@@ -622,6 +660,11 @@ pub fn read_country(bytes: &[u8], at: usize, stop: usize, tag: &str,
 
         if !value.is_empty() && value[0] != b'{' {
             let clean = unquote_b(value);
+            if let Some((_, name)) = POLITICS.iter().find(|(k, _)| *k == key) {
+                out.scalars.push((name.to_string(), latin1(clean)));
+            } else if key == b"active_party" {
+                out.active_parties.push(to_float(clean) as i64);
+            }
             if key == b"mobilize" {
                 out.is_mobilized = if clean.eq_ignore_ascii_case(b"yes") { 1 } else { 0 };
             } else if key == b"human" {
@@ -654,6 +697,15 @@ pub fn read_country(bytes: &[u8], at: usize, stop: usize, tag: &str,
                 let mut wrapper = Dict::default();
                 wrapper.pairs.push((key, block));
                 count_units(&wrapper, &mut units, None);
+            }
+            b"upper_house" => {
+                if let Value::Dict(d) = parse_block(&mut tok, &[]) {
+                    for (k, v) in &d.pairs {
+                        if let Value::Text(s) = v {
+                            out.upper_house.push((latin1(k), to_float(s)));
+                        }
+                    }
+                }
             }
             b"culture" => {
                 for v in bare_values(&parse_block(&mut tok, &[])) {
@@ -801,6 +853,38 @@ pub fn read_country(bytes: &[u8], at: usize, stop: usize, tag: &str,
                             let income = to_float_or(bld.text(b"last_income"), 0.0);
                             out.factory_income += income;
                             made += income;
+                            let mut workers = 0i64;
+                            if let Some(Value::Dict(emp)) = bld.get(b"employment") {
+                                if let Some(e) = emp.get(b"employees") {
+                                    for rec in sub_blocks(e) {
+                                        let n = to_int_or(rec.text(b"count"), 0);
+                                        if n <= 0 { continue; }
+                                        workers += n;
+                                        let t = match rec.get(b"province_pop_id") {
+                                            Some(Value::Dict(id)) => to_int_or(id.text(b"type"), 0),
+                                            _ => 0,
+                                        };
+                                        if t >= 1 && (t as usize) <= tables.pop_types.len() {
+                                            let kind = names::intern(&tables.pop_types[t as usize - 1]);
+                                            match out.plant_jobs.iter_mut().find(|(k, _)| *k == kind) {
+                                                Some(slot) => slot.1 += n,
+                                                None => out.plant_jobs.push((kind, n)),
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if let (Some(kind), Some(first)) = (bld.text(b"building"), ids_all.first()) {
+                                out.plants.push(Plant {
+                                    province: *first,
+                                    kind: names::intern(kind),
+                                    level: lv,
+                                    workers,
+                                    income: (income * 100.0).round() as i64,
+                                    subsidised: i64::from(bld.text(b"subsidised")
+                                        .is_some_and(|s| s.eq_ignore_ascii_case(b"yes"))),
+                                });
+                            }
                         }
                         if here > 0 {
                             for pid in &ids_all {

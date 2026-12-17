@@ -24,16 +24,16 @@
 // small -- a campaign's names are a few hundred tags, cultures and goods
 // repeated a hundred thousand times.
 
-use crate::country::{Ship, Stack};
+use crate::country::{Plant, Ship, Stack};
 use crate::engine::finish::{Pre, PreNation};
-use crate::engine::model::{Battle, FirstGoal, Goal, Market, Meta, Nation, Side, War};
+use crate::engine::model::{Battle, FirstGoal, Goal, Market, Meta, Nation, Politic, Side, War};
 use crate::names::{self, Sym};
 use crate::omap::OMap;
 use crate::fx::{FxMap, FxSet};
 use crate::pyfmt::Num;
 use std::io::Write;
 
-const MAGIC: &[u8; 8] = b"V2ENGC12";
+const MAGIC: &[u8; 8] = b"V2ENGC15";
 
 pub struct W {
     out: Vec<u8>,
@@ -424,8 +424,10 @@ fn get_stacks(r: &mut R) -> X<Vec<Stack>> {
     Ok(stacks)
 }
 
+keep_struct!(Plant { province, kind, level, workers, income, subsidised });
+keep_struct!(Politic { tag, ruling, election, franchise, citizens, composition, system, ballots, active, upper, pops });
 keep_struct!(Meta { file, date, player, world_pop, province_owner, province_names, state_names, province_layers, province_extra, province_output, province_ideology, great_nations, great_tags,
-                    subjects, wars, market });
+                    subjects, pacts, province_rgo, plants, jobs, job_ok, job_bad, politics, wars, market });
 
 /// What `prepare` leaves of a nation: everything but the per-province
 /// tables it spent, which are empty by then and stay empty here.

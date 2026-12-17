@@ -1,0 +1,24 @@
+/* ===== step 50: grouped navigation, industry, stability, geopolitics, chronicle ===== */
+.navgroups{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.navgroup{font-family:'Playfair Display',Georgia,serif;text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:600;padding:7px 18px;border:1px solid var(--rule);background:rgba(8,25,44,.4);color:var(--ink-dim);cursor:pointer}
+.navgroup:hover{color:var(--ink)}
+.navgroup[aria-pressed="true"]{background:var(--brass);color:var(--ground-deep);border-color:var(--gilt-lo)}
+.tab.off{display:none}
+html.classic .navgroups{padding:6px 4px 0;gap:2px;margin:0}
+html.classic .navgroup{background:#C0C0C0;color:#000;text-transform:none;letter-spacing:0;font-family:inherit;font-size:12px;font-weight:400;border:0;padding:4px 14px;
+  box-shadow:inset 1px 1px #FFFFFF,inset -1px -1px #404040,inset -2px -2px #808080,inset 2px 2px #DFDFDF}
+html.classic .navgroup[aria-pressed="true"]{background:#000080;color:#fff;font-weight:700}
+.s5-missing{border:1px dashed var(--rule);padding:9px 14px;margin:12px 0;font-size:13px;color:var(--ink-dim);max-width:112ch;line-height:1.5}
+.s5-missing b{color:var(--brass)}
+.s5-lead{font-size:16px;line-height:1.5;margin:12px 0 14px;max-width:92ch}
+.s5-h3{margin:28px 0 8px;font-family:'Playfair Display',Georgia,serif;font-size:18px;color:var(--brass);font-weight:600}
+.s5-mix{display:flex;height:28px;border:1px solid var(--rule);margin:8px 0 6px;overflow:hidden}
+.s5-mix span{display:block;height:100%;font-size:11px;line-height:28px;color:#1b1010;overflow:hidden;white-space:nowrap;padding-left:5px;box-sizing:border-box}
+.s5-lines{margin:6px 0 10px}
+.s5-endlabel{font-family:'IBM Plex Sans',sans-serif}
+#indbody .econ-wrap,#stbody .econ-wrap,#geobody .econ-wrap,#chbody .econ-wrap{max-height:640px}
+#indbody td:first-child,#stbody td:first-child{color:var(--ink-dim)}
+#indbody .nation-toggle,#stbody .nation-toggle,#geobody .nation-toggle{display:inline-flex;align-items:center;gap:6px}
+#indbody .strength-ledger td,#indbody .strength-ledger th{white-space:nowrap}
+html.classic .s5-h3{color:#000080}
+html.classic .s5-missing{border-color:#808080}

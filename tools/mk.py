@@ -5,6 +5,7 @@ dest = sys.argv[1] if len(sys.argv) > 1 else here + '/out/report.html'
 src = open(sys.argv[2] if len(sys.argv) > 2 else '/home/claude/work/user/report_new.html', encoding='utf8').read()
 spec = importlib.util.spec_from_file_location('template', here + '/template.py'); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 T = m.TEMPLATE
+T = T.replace('mkInit(); ctInit();\n', 'mkInit(); ctInit();\nwindow.__ev = s => eval(s);\n', 1)  # test hook only
 def grab(pat, flags=0):
     r = re.search(pat, src, flags); assert r, pat; return r.group(1)
 vals = {

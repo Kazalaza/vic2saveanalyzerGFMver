@@ -356,28 +356,6 @@ fn build_map(m: &Mod, parsed: &[Kept1], scale: i64) -> Option<MapOut> {
         push_json_float(o, xy[1]);
         o.push(']');
     });
-    // The game's relief bitmap, grey and shrunk, for the globe's shading; none when the game has no readable one.
-    let (hw, hh, hg) = mapflags::height_grid(&m.height_bmp, 1024);
-    if hw > 0 {
-        j.push_str(",\"heights\":{\"w\":");
-        push_int(&mut j, hw);
-        j.push_str(",\"h\":");
-        push_int(&mut j, hh);
-        j.push_str(",\"data\":\"");
-        crate::deflate::base64_into(&mut j, &hg);
-        j.push_str("\"}");
-    }
-    // The other relief file, when there are two: the fit to the Earth uses whichever of them follows real relief better.
-    let (hw2, hh2, hg2) = mapflags::height_grid(&m.height_bmp2, 1024);
-    if hw2 > 0 {
-        j.push_str(",\"heights2\":{\"w\":");
-        push_int(&mut j, hw2);
-        j.push_str(",\"h\":");
-        push_int(&mut j, hh2);
-        j.push_str(",\"data\":\"");
-        crate::deflate::base64_into(&mut j, &hg2);
-        j.push_str("\"}");
-    }
     j.push_str(",\"names\":");
     // Every named province, not only those with a unit position: a mod that
     // adds provinces (GFM adds thousands) may not give the new ones one, and
@@ -823,6 +801,288 @@ fn succession(parsed: &[Kept1], m: &Mod) -> String {
     out
 }
 
+/// `diplomacy`: for each save that lists any, the alliances in force, the
+/// casus belli held and the reparations owed, by tag --
+/// `{date: {"alliance": [[a, b]], "cb": [[holder, target, type]], "rep": [[payee, payer]]}}`.
+///
+/// An alliance whose lapse date has passed by the save's own date is not in
+/// force and is left out; a pair listed twice, or from either side, is one.
+/// The `nocasusbelli` entries the game writes are not a casus belli and are
+/// left out too. Subjects are not here: `map.subjects` has them.
+fn diplomacy(parsed: &[Kept1]) -> String {
+    let mut out = String::from("{");
+    let mut first_date = true;
+    for k in parsed {
+        if k.meta.pacts.is_empty() {
+            continue;
+        }
+        let now = year_fraction(&k.meta.date);
+        let (mut alliance, mut cb, mut rep): (Vec<(Sym, Sym)>, Vec<(Sym, Sym, Sym)>, Vec<(Sym, Sym)>) =
+            (Vec::new(), Vec::new(), Vec::new());
+        for (kind, a, b, what) in &k.meta.pacts {
+            match names::text(*kind) {
+                "alliance" => {
+                    let ends = names::text(*what);
+                    if !ends.is_empty() && year_fraction(ends) <= now {
+                        continue;
+                    }
+                    let pair = if names::cmp(*a, *b) == std::cmp::Ordering::Greater { (*b, *a) } else { (*a, *b) };
+                    if !alliance.contains(&pair) {
+                        alliance.push(pair);
+                    }
+                }
+                "casus_belli" => {
+                    if names::text(*what) == "nocasusbelli" {
+                        continue;
+                    }
+                    let one = (*a, *b, *what);
+                    if !cb.contains(&one) {
+                        cb.push(one);
+                    }
+                }
+                "reparations" => {
+                    if !rep.contains(&(*a, *b)) {
+                        rep.push((*a, *b));
+                    }
+                }
+                _ => {}
+            }
+        }
+        if !first_date {
+            out.push(',');
+        }
+        first_date = false;
+        push_json_str(&mut out, &k.meta.date);
+        out.push_str(":{\"alliance\":[");
+        for (i, (a, b)) in alliance.iter().enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
+            out.push('[');
+            push_json_str(&mut out, names::text(*a));
+            out.push(',');
+            push_json_str(&mut out, names::text(*b));
+            out.push(']');
+        }
+        out.push_str("],\"cb\":[");
+        for (i, (a, b, t)) in cb.iter().enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
+            out.push('[');
+            push_json_str(&mut out, names::text(*a));
+            out.push(',');
+            push_json_str(&mut out, names::text(*b));
+            out.push(',');
+            push_json_str(&mut out, names::text(*t));
+            out.push(']');
+        }
+        out.push_str("],\"rep\":[");
+        for (i, (a, b)) in rep.iter().enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
+            out.push('[');
+            push_json_str(&mut out, names::text(*a));
+            out.push(',');
+            push_json_str(&mut out, names::text(*b));
+            out.push(']');
+        }
+        out.push_str("]}");
+    }
+    out.push('}');
+    out
+}
+
+/// The payload's `industry` section: what the saves say about single
+/// factories, what each province's RGO makes and how many work it, and who
+/// works where, by pop type. `null` when no save held any of it (a save read
+/// by the token walk, which does not read factories, has none).
+///
+/// Names are numbers into four lists given once (`goods`, `buildings`,
+/// `popTypes`, `owners`); every row is flat, by save date:
+///   rgo     province, good, workers
+///   plants  state's first province, owner, building, level, workers,
+///           the day's income in hundredths, subsidised (0/1)
+///   jobs    owner, pop type, employed in its RGOs, employed in its factories
+/// `check[date]` is [records that named a pop the province has, records that
+/// did not]; the second number is not small only if the pop types were
+/// numbered wrongly.
+fn industry(parsed: &[Kept1]) -> String {
+    let mut goods: Vec<Sym> = Vec::new();
+    let mut buildings: Vec<Sym> = Vec::new();
+    let mut kinds: Vec<Sym> = Vec::new();
+    let mut owners: Vec<Sym> = Vec::new();
+    fn at(list: &mut Vec<Sym>, s: Sym) -> i64 {
+        match list.iter().position(|x| *x == s) {
+            Some(i) => i as i64,
+            None => {
+                list.push(s);
+                list.len() as i64 - 1
+            }
+        }
+    }
+    let (mut rgo, mut plants, mut jobs, mut check) =
+        (String::new(), String::new(), String::new(), String::new());
+    let (mut r_n, mut p_n, mut j_n) = (0, 0, 0);
+    for k in parsed {
+        let m = &k.meta;
+        if m.province_rgo.is_empty() && m.plants.is_empty() && m.jobs.is_empty() {
+            continue;
+        }
+        if r_n > 0 { rgo.push(','); }
+        if p_n > 0 { plants.push(','); }
+        if j_n > 0 { jobs.push(','); }
+        if r_n > 0 { check.push(','); }
+        r_n += 1;
+        p_n += 1;
+        j_n += 1;
+        push_json_str(&mut rgo, &m.date);
+        push_json_str(&mut plants, &m.date);
+        push_json_str(&mut jobs, &m.date);
+        push_json_str(&mut check, &m.date);
+        rgo.push_str(":[");
+        for (i, (pid, g, w)) in m.province_rgo.iter().enumerate() {
+            if i > 0 { rgo.push(','); }
+            push_int(&mut rgo, *pid);
+            rgo.push(',');
+            push_int(&mut rgo, at(&mut goods, *g));
+            rgo.push(',');
+            push_int(&mut rgo, *w);
+        }
+        rgo.push(']');
+        plants.push_str(":[");
+        for (i, (o, p)) in m.plants.iter().enumerate() {
+            if i > 0 { plants.push(','); }
+            for (n, v) in [p.province, at(&mut owners, *o), at(&mut buildings, p.kind), p.level,
+                           p.workers, p.income, p.subsidised].iter().enumerate() {
+                if n > 0 { plants.push(','); }
+                push_int(&mut plants, *v);
+            }
+        }
+        plants.push(']');
+        jobs.push_str(":[");
+        for (i, (o, t, a, b)) in m.jobs.iter().enumerate() {
+            if i > 0 { jobs.push(','); }
+            for (n, v) in [at(&mut owners, *o), at(&mut kinds, *t), *a, *b].iter().enumerate() {
+                if n > 0 { jobs.push(','); }
+                push_int(&mut jobs, *v);
+            }
+        }
+        jobs.push(']');
+        check.push_str(&format!(":[{},{}]", m.job_ok, m.job_bad));
+    }
+    if r_n == 0 {
+        return String::from("null");
+    }
+    let list = |l: &[Sym]| {
+        let mut o = String::from("[");
+        for (i, s) in l.iter().enumerate() {
+            if i > 0 { o.push(','); }
+            push_json_str(&mut o, names::text(*s));
+        }
+        o.push(']');
+        o
+    };
+    format!("{{\"goods\":{},\"buildings\":{},\"popTypes\":{},\"owners\":{},\"check\":{{{}}},\"rgo\":{{{}}},\"plants\":{{{}}},\"jobs\":{{{}}}}}",
+            list(&goods), list(&buildings), list(&kinds), list(&owners), check, rgo, plants, jobs)
+}
+
+/// The payload's `politics` section: for every save and every nation with land or people, its voting
+/// laws, the upper house its last election gave it, its ruling party and how many people stand where
+/// the laws put them. `null` when no save held any (a save read by the token walk has none).
+///
+/// Names are numbers into three lists given once (`words`: the laws and dates, `ideologies`, `kinds`:
+/// pop types); every row is one nation, by save date:
+///   [tag, ruling party number, last election, vote franchise, citizens' rights, upper house
+///    composition, voting system, political parties law (the last five and the date as `words`),
+///    [active party numbers], [ideology, share in ten-thousandths, ...], [pop type, class, people, ...]]
+/// class: 0 the nation's primary culture, 1 an accepted culture, 2 any other.
+fn politics(parsed: &[Kept1], m: &Mod, t: &Tables) -> String {
+    let mut words: Vec<Sym> = Vec::new();
+    let mut ideos: Vec<Sym> = Vec::new();
+    let mut kinds: Vec<Sym> = Vec::new();
+    fn at(list: &mut Vec<Sym>, s: Sym) -> i64 {
+        match list.iter().position(|x| *x == s) {
+            Some(i) => i as i64,
+            None => {
+                list.push(s);
+                list.len() as i64 - 1
+            }
+        }
+    }
+    let mut rows = String::new();
+    let mut n_dates = 0;
+    for k in parsed {
+        let m = &k.meta;
+        if m.politics.is_empty() {
+            continue;
+        }
+        if n_dates > 0 { rows.push(','); }
+        n_dates += 1;
+        push_json_str(&mut rows, &m.date);
+        rows.push_str(":[");
+        for (i, p) in m.politics.iter().enumerate() {
+            if i > 0 { rows.push(','); }
+            rows.push('[');
+            push_json_str(&mut rows, names::text(p.tag));
+            for v in [p.ruling, at(&mut words, p.election), at(&mut words, p.franchise), at(&mut words, p.citizens),
+                      at(&mut words, p.composition), at(&mut words, p.system), at(&mut words, p.ballots)] {
+                rows.push(',');
+                push_int(&mut rows, v);
+            }
+            rows.push_str(",[");
+            for (j, a) in p.active.iter().enumerate() {
+                if j > 0 { rows.push(','); }
+                push_int(&mut rows, *a);
+            }
+            rows.push_str("],[");
+            for (j, (ideo, share)) in p.upper.iter().enumerate() {
+                if j > 0 { rows.push(','); }
+                push_int(&mut rows, at(&mut ideos, *ideo));
+                rows.push(',');
+                push_int(&mut rows, (share * 10000.0).round() as i64);
+            }
+            rows.push_str("],[");
+            for (j, (kind, class, size)) in p.pops.iter().enumerate() {
+                if j > 0 { rows.push(','); }
+                push_int(&mut rows, at(&mut kinds, *kind));
+                rows.push(',');
+                push_int(&mut rows, *class);
+                rows.push(',');
+                push_int(&mut rows, *size);
+            }
+            rows.push_str("]]");
+        }
+        rows.push(']');
+    }
+    if n_dates == 0 {
+        return String::from("null");
+    }
+    // The stratum of each pop type the saves held, as the mod's poptypes say, else as the game's do.
+    let mut layers = String::from("[");
+    for (i, k) in kinds.iter().enumerate() {
+        if i > 0 { layers.push(','); }
+        let name = names::text(*k);
+        let stratum = match m.strata.get(name) {
+            Some(s) => s.as_str(),
+            None => t.strata.iter().find(|(_, v)| v.iter().any(|x| x == name)).map(|(n, _)| n.as_str()).unwrap_or(""),
+        };
+        push_json_str(&mut layers, stratum);
+    }
+    layers.push(']');
+    let list = |l: &[Sym]| {
+        let mut o = String::from("[");
+        for (i, s) in l.iter().enumerate() {
+            if i > 0 { o.push(','); }
+            push_json_str(&mut o, names::text(*s));
+        }
+        o.push(']');
+        o
+    };
+    format!("{{\"words\":{},\"ideologies\":{},\"kinds\":{},\"strata\":{},\"rows\":{{{}}}}}", list(&words), list(&ideos), list(&kinds), layers, rows)
+}
+
 /// `name_for(tag, government, localisation)`.
 fn name_for(tag: &str, government: &str, m: &Mod) -> String {
     if !government.is_empty() {
@@ -838,13 +1098,34 @@ fn name_for(tag: &str, government: &str, m: &Mod) -> String {
     }
 }
 
+/// The flag a nation flies under this government and ruling party: (the key the report knows it by, the picture).
+/// Looked up once for each combination.
+fn flag_for(m: &Mod, memo: &mut FxMap<String, Option<(String, String)>>, tag: &str, gov: &str, ruling: i64)
+            -> Option<(String, String)> {
+    let ideology = if ruling >= 1 {
+        m.party_ideologies.get(ruling as usize - 1).map(|s| s.as_str()).unwrap_or("")
+    } else {
+        ""
+    };
+    let id = format!("{}\u{1}{}\u{1}{}", tag, gov, ideology);
+    if let Some(hit) = memo.get(&id) {
+        return hit.clone();
+    }
+    let out = mapflags::flag_pick(&m.flag_roots, tag, gov, &m.flag_styles, ideology).map(|(used, replaced, uri)| {
+        let suffix = if replaced { used } else { mapflags::flag_suffixes(gov, &m.flag_styles)[0].clone() };
+        (format!("{}|{}", tag, if suffix.is_empty() { "base" } else { suffix.as_str() }), uri)
+    });
+    memo.insert(id, out.clone());
+    out
+}
+
 /// `flags_for(mod, parsed, war_book)`: (greatPowers JSON, flags JSON).
 fn flags_for(m: &Mod, parsed: &[Kept1], book: &Book) -> (String, String, String, Vec<String>) {
     if m.country_order.is_empty() {
         return ("{}".into(), "{}".into(), "{}".into(), Vec::new());
     }
     let mut flags: OMap<String, String> = OMap::new();
-    let mut tried: FxSet<String> = FxSet::default();
+    let mut memo: FxMap<String, Option<(String, String)>> = FxMap::default();
     let mut gp = String::from("{");
     let mut first = true;
     for k in parsed {
@@ -854,13 +1135,14 @@ fn flags_for(m: &Mod, parsed: &[Kept1], book: &Book) -> (String, String, String,
         }
         let mut row = String::from("[");
         for (i, tag) in picks.iter().enumerate() {
-            let gov = k.nations.iter().find(|n| &n.tag == tag).map(|n| n.government.as_str()).unwrap_or("");
+            let (gov, ruling) = k.nations.iter().find(|n| &n.tag == tag).map(|n| (n.government.as_str(), n.ruling)).unwrap_or(("", 0));
             let suffix = mapflags::flag_suffixes(gov, &m.flag_styles)[0].clone();
-            let key = format!("{}|{}", tag, if suffix.is_empty() { "base" } else { suffix.as_str() });
-            if !flags.contains_key(&key) && tried.insert(key.clone()) {
-                if let Some(uri) = mapflags::flag_image(&m.flag_roots, tag, gov, &m.flag_styles) {
-                    flags.set(key.clone(), uri);
+            let mut key = format!("{}|{}", tag, if suffix.is_empty() { "base" } else { suffix.as_str() });
+            if let Some((picked, uri)) = flag_for(m, &mut memo, tag, gov, ruling) {
+                if !flags.contains_key(&picked) {
+                    flags.set(picked.clone(), uri);
                 }
+                key = picked;
             }
             if i > 0 {
                 row.push(',');
@@ -891,11 +1173,11 @@ fn flags_for(m: &Mod, parsed: &[Kept1], book: &Book) -> (String, String, String,
     // no entry gets a swatch of its colour in the flag's place, which is what a
     // peaceful country like La Plata showed. The war fighters come first so
     // their flags are in the report in the same order as before.
-    let mut last_gov: FxMap<&str, &str> = FxMap::default();
+    let mut last_gov: FxMap<&str, (&str, i64)> = FxMap::default();
     let mut order: Vec<&str> = Vec::new();
     for k in parsed {
         for n in &k.nations {
-            if last_gov.insert(n.tag.as_str(), n.government.as_str()).is_none() {
+            if last_gov.insert(n.tag.as_str(), (n.government.as_str(), n.ruling)).is_none() {
                 order.push(n.tag.as_str());
             }
         }
@@ -903,9 +1185,9 @@ fn flags_for(m: &Mod, parsed: &[Kept1], book: &Book) -> (String, String, String,
     let fighters = wars::fighters(book);
     for tag in fighters.iter().map(|t| t.as_str()).chain(order.iter().copied()) {
         let key = format!("{}|", tag);
-        if !flags.contains_key(&key) && tried.insert(key.clone()) {
-            let gov = last_gov.get(tag).copied().unwrap_or("");
-            if let Some(uri) = mapflags::flag_image(&m.flag_roots, tag, gov, &m.flag_styles) {
+        if !flags.contains_key(&key) {
+            let (gov, ruling) = last_gov.get(tag).copied().unwrap_or(("", 0));
+            if let Some((_, uri)) = flag_for(m, &mut memo, tag, gov, ruling) {
                 flags.set(key, uri);
             }
         }
@@ -916,14 +1198,10 @@ fn flags_for(m: &Mod, parsed: &[Kept1], book: &Book) -> (String, String, String,
     let mut hist: std::collections::BTreeMap<&str, Vec<(&str, String)>> = std::collections::BTreeMap::new();
     for k in parsed {
         for n in &k.nations {
-            let suffix = mapflags::flag_suffixes(&n.government, &m.flag_styles)[0].clone();
-            let key = format!("{}|{}", n.tag, if suffix.is_empty() { "base" } else { suffix.as_str() });
-            if !flags.contains_key(&key) && tried.insert(key.clone()) {
-                if let Some(uri) = mapflags::flag_image(&m.flag_roots, &n.tag, &n.government, &m.flag_styles) {
+            if let Some((key, uri)) = flag_for(m, &mut memo, &n.tag, &n.government, n.ruling) {
+                if !flags.contains_key(&key) {
                     flags.set(key.clone(), uri);
                 }
-            }
-            if flags.contains_key(&key) {
                 hist.entry(n.tag.as_str()).or_default().push((k.meta.date.as_str(), key));
             }
         }
@@ -955,7 +1233,7 @@ fn flags_for(m: &Mod, parsed: &[Kept1], book: &Book) -> (String, String, String,
     let mut missing: Vec<String> = Vec::new();
     for tag in order.iter().copied() {
         if !flags.contains_key(&format!("{}|", tag)) {
-            let gov = last_gov.get(tag).copied().unwrap_or("");
+            let gov = last_gov.get(tag).map(|g| g.0).unwrap_or("");
             missing.push(format!("{}: {}", tag, mapflags::flag_problem(&m.flag_roots, tag, gov, &m.flag_styles)));
         }
     }
@@ -1569,6 +1847,12 @@ fn page(run: &Run, m: &Mod, c: &Campaign, prices: &[PriceRow], snaps: &[SnapRow]
     }
     p.push_str("],\"succession\":");
     p.push_str(&succession_json);
+    p.push_str(",\"diplomacy\":");
+    p.push_str(&diplomacy(&c.parsed));
+    p.push_str(",\"industry\":");
+    p.push_str(&industry(&c.parsed));
+    p.push_str(",\"politics\":");
+    p.push_str(&politics(&c.parsed, m, t));
     p.push_str(&market);
     p.push_str(",\"growthSpan\":");
     push_json_float(&mut p, t.growth_span);

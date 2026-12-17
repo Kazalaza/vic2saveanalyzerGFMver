@@ -16,7 +16,7 @@
 // the field is a `Num`, because the tables print the two differently.
 
 use crate::clause::{self, Tree, V};
-use crate::country::{add_count, add_ship, add_stack, Country, Ship, Stack};
+use crate::country::{add_count, add_ship, add_stack, Country, Plant, Ship, Stack};
 use crate::names::{self, Sym};
 use crate::omap::OMap;
 use crate::fx::{FxMap, FxSet};
@@ -94,6 +94,27 @@ pub struct Market {
     pub snapshot: [OMap<Sym, f64>; 7],
 }
 
+/// One nation's politics in one save: its laws about voting, the upper house the
+/// last election gave it and who it counts as voters, as the save says them.
+#[derive(Clone, Debug, Default)]
+pub struct Politic {
+    pub tag: Sym,
+    /// `ruling_party`, the number the save gives (0 when it has none).
+    pub ruling: i64,
+    pub election: Sym,
+    pub franchise: Sym,
+    pub citizens: Sym,
+    pub composition: Sym,
+    pub system: Sym,
+    pub ballots: Sym,
+    /// Every `active_party`, as numbers.
+    pub active: Vec<i64>,
+    /// The upper house: (ideology, share), in the save's order.
+    pub upper: Vec<(Sym, f64)>,
+    /// People by pop type and culture class (0 primary, 1 accepted, 2 other): (pop type, class, size).
+    pub pops: Vec<(Sym, i64, i64)>,
+}
+
 /// What a save says that is not one nation's: the meta dict.
 #[derive(Clone, Debug, Default)]
 pub struct Meta {
@@ -126,6 +147,24 @@ pub struct Meta {
     /// Who is whose subject in this save: (overlord, subject, kind) with kind
     /// 0 a vassal, 1 a personal union, 2 a substate. See `read_subjects`.
     pub subjects: Vec<(Sym, Sym, i64)>,
+    /// What the save's `diplomacy` block lists besides subjects, as (kind,
+    /// first, second, what): kind `alliance` (what: its end date, "" for
+    /// none), `casus_belli` (what: its type) or `reparations` (what: "").
+    /// See `read_pacts`.
+    pub pacts: Vec<(Sym, Sym, Sym, Sym)>,
+    /// (province, the good its RGO makes, how many work it), for every
+    /// province whose RGO names a good.
+    pub province_rgo: Vec<(i64, Sym, i64)>,
+    /// (owner tag, factory), one per factory in the save.
+    pub plants: Vec<(Sym, Plant)>,
+    /// (owner tag, pop type, employed in its RGOs, employed in its factories).
+    pub jobs: Vec<(Sym, Sym, i64, i64)>,
+    /// How many RGO employment records named a pop the province has, and how
+    /// many did not (see `Scan::job_ok`).
+    pub job_ok: i64,
+    pub job_bad: i64,
+    /// One row for every nation with land or people.
+    pub politics: Vec<Politic>,
     pub wars: Vec<War>,
     pub market: Option<Market>,
 }
@@ -422,6 +461,7 @@ pub struct Rest {
     /// `great`, as tags in the save's own country order (see `Meta`).
     pub great_tags: Vec<String>,
     pub subjects: Vec<(Sym, Sym, i64)>,
+    pub pacts: Vec<(Sym, Sym, Sym, Sym)>,
 }
 
 /// One save, as the engine keeps it: its meta and its nations holding land
@@ -462,6 +502,8 @@ pub fn build(file: String, date: String, player: String, scan: &Scan, countries:
         registry.insert(*id, *kind == soldiers);
     }
     let mut live = Vec::with_capacity(order.len());
+    let mut jobs: Vec<(Sym, Sym, i64, i64)> = Vec::new();
+    let mut politics: Vec<Politic> = Vec::new();
     for tag in &order {
         let mut nat = nations.remove(tag).ok_or(())?;
         nat.key = latin1(tag);
@@ -478,6 +520,62 @@ pub fn build(file: String, date: String, player: String, scan: &Scan, countries:
             }
         }
         if nat.provinces > 0 || nat.total_pop > 0 {
+            let owner = names::intern(tag);
+            let mut rows: Vec<(Sym, i64, i64)> = Vec::new();
+            if let Some(scanned) = scan.nations.get(tag.as_slice()) {
+                for (kind, n) in scanned.rgo_jobs.order.iter().zip(&scanned.rgo_jobs.total) {
+                    rows.push((*kind, *n, 0));
+                }
+            }
+            for c in countries {
+                if c.tag.chars().map(|ch| ch as u32 as u8).eq(tag.iter().copied()) {
+                    for (kind, n) in &c.plant_jobs {
+                        match rows.iter_mut().find(|r| r.0 == *kind) {
+                            Some(r) => r.2 += n,
+                            None => rows.push((*kind, 0, *n)),
+                        }
+                    }
+                }
+            }
+            jobs.extend(rows.into_iter().map(|(k, a, b)| (owner, k, a, b)));
+            let none = names::intern(b"");
+            let mut pol = Politic { tag: owner, election: none, franchise: none, citizens: none, composition: none,
+                                    system: none, ballots: none, ..Default::default() };
+            pol.ruling = if nat.ruling_party.truthy() { nat.ruling_party.as_f64() as i64 } else { 0 };
+            for c in countries {
+                if c.tag.chars().map(|ch| ch as u32 as u8).eq(tag.iter().copied()) {
+                    for (name, value) in &c.scalars {
+                        let s = names::intern_str(value);
+                        match name.as_str() {
+                            "last_election" => pol.election = s,
+                            "vote_franschise" => pol.franchise = s,
+                            "upper_house_composition" => pol.composition = s,
+                            "voting_system" => pol.system = s,
+                            "citizens_rights" => pol.citizens = s,
+                            "political_parties" => pol.ballots = s,
+                            _ => {}
+                        }
+                    }
+                    pol.active = c.active_parties.clone();
+                    pol.upper = c.upper_house.iter().map(|(k, v)| (names::intern_str(k), *v)).collect();
+                }
+            }
+            if let Some(scanned) = scan.nations.get(tag.as_slice()) {
+                let joint = &scanned.pop_by_type_culture;
+                for (k, n) in joint.order.iter().zip(&joint.total) {
+                    if let Some((kind, culture)) = names::text(*k).split_once('|') {
+                        let kind = names::intern_str(kind);
+                        let culture = names::intern_str(culture);
+                        let class = if culture == nat.primary_culture { 0 }
+                                    else if nat.accepted_cultures.contains(&culture) { 1 } else { 2 };
+                        match pol.pops.iter_mut().find(|r| r.0 == kind && r.1 == class) {
+                            Some(r) => r.2 += n,
+                            None => pol.pops.push((kind, class, *n)),
+                        }
+                    }
+                }
+            }
+            politics.push(pol);
             live.push(nat);
         }
     }
@@ -515,6 +613,16 @@ pub fn build(file: String, date: String, player: String, scan: &Scan, countries:
         great_nations: rest.great,
         great_tags: rest.great_tags,
         subjects: rest.subjects,
+        pacts: rest.pacts,
+        province_rgo: scan.rgo.clone(),
+        plants: countries.iter().flat_map(|c| {
+            let owner = names::intern(&c.tag.chars().map(|ch| ch as u32 as u8).collect::<Vec<u8>>());
+            c.plants.iter().map(move |p| (owner, p.clone()))
+        }).collect(),
+        jobs,
+        job_ok: scan.job_ok,
+        job_bad: scan.job_bad,
+        politics,
         wars: rest.wars,
         market: rest.market,
     };
@@ -761,16 +869,22 @@ pub fn read_rest(text: &[u8], blocks: &[(&[u8], usize, usize)]) -> R<Rest> {
     let mut market = None;
     let mut seen_market = false;
     let mut great = Vec::new();
+    let mut pacts = Vec::new();
+    let mut seen_diplomacy = false;
     for (key, at, stop) in blocks {
         let key = *key;
         let wanted = key == b"active_war" || key == b"previous_war" || key == b"great_nations"
-            || (key == b"worldmarket" && !seen_market);
+            || (key == b"worldmarket" && !seen_market)
+            || (key == b"diplomacy" && !seen_diplomacy);
         if !wanted {
             continue;
         }
         let tree = clause::parse_span(&text[*at..(*stop).min(text.len())]);
         if key == b"great_nations" {
             great = clause::great_nations(&tree)?;
+        } else if key == b"diplomacy" {
+            seen_diplomacy = true;
+            pacts = read_pacts(&tree)?;
         } else if key == b"worldmarket" {
             seen_market = true;
             if let V::Dict(block) = &tree {
@@ -794,7 +908,55 @@ pub fn read_rest(text: &[u8], blocks: &[(&[u8], usize, usize)]) -> R<Rest> {
     // it was taken to be and the mod's list is the safer answer.
     let great_tags = if great_tags.len() == great.len() { great_tags } else { Vec::new() };
     let subjects = read_subjects(text);
-    Ok(Rest { wars, market, great, great_tags, subjects })
+    Ok(Rest { wars, market, great, great_tags, subjects, pacts })
+}
+
+/// The alliances, casus belli and reparations of the save's `diplomacy`
+/// block, in the order the game wrote them, each as (kind, first, second,
+/// what):
+///
+/// ```text
+/// diplomacy=
+/// {
+///     alliance={ first="ENG" second="POR" start_date="1386.5.9" end_date="1949.1.1" }
+///     casus_belli={ type="gunboat" first="ENG" second="TUR" start_date="1900.3.1" }
+///     reparations={ first="SOK" second="BKF" start_date="1876.9.29" }
+/// }
+/// ```
+///
+/// An alliance's `end_date` is the date the game has it lapse, usually far
+/// ahead; one already past is for the reader of the pacts to drop, since the
+/// save's own date is not known here. A casus belli of type `nocasusbelli`
+/// is kept as it is: the game writes it, and what it means is for the page.
+/// `vassal` and `substate` are the subjects (`read_subjects`) and are left
+/// to it.
+pub fn read_pacts(tree: &V) -> R<Vec<(Sym, Sym, Sym, Sym)>> {
+    let mut out = Vec::new();
+    let block = match tree {
+        V::Dict(d) => d,
+        _ => return Ok(out),
+    };
+    for kind in ["alliance", "casus_belli", "reparations"] {
+        for item in clause::as_list(block.get(kind.as_bytes())) {
+            let d = match item {
+                V::Dict(d) => d,
+                _ => continue,
+            };
+            let first = clause::name(d.get(b"first"))?;
+            let second = clause::name(d.get(b"second"))?;
+            if !looks_like_tag(&first) || !looks_like_tag(&second) || first == second {
+                continue;
+            }
+            let what = match kind {
+                "alliance" => clause::name(d.get(b"end_date"))?,
+                "casus_belli" => clause::name(d.get(b"type"))?,
+                _ => Vec::new(),
+            };
+            out.push((names::intern(kind.as_bytes()), names::intern(&first),
+                      names::intern(&second), names::intern(&what)));
+        }
+    }
+    Ok(out)
 }
 
 /// The subject relations a save lists, as (overlord, subject, kind).

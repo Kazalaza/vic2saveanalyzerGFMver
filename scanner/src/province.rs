@@ -85,6 +85,9 @@ pub(crate) struct Nation {
     /// Σ the provinces' RGO `last_income`, and what each good's RGOs made.
     pub(crate) rgo_income: f64,
     pub(crate) rgo_by_good: Vec<(Sym, f64)>,
+    /// Who works the nation's RGOs, by pop type: Σ the `count` of the RGO
+    /// `employment` records of its provinces.
+    pub(crate) rgo_jobs: Counter,
     /// Σ the artisans' `production_income`.
     pub(crate) artisan_income: f64,
     // Insertion-ordered, not sorted: the report sorts cultures by size with
@@ -94,6 +97,8 @@ pub(crate) struct Nation {
     // took a whole-campaign hash to notice.
     pub(crate) pop_by_type: Counter,
     pub(crate) pop_by_culture: Counter,
+    /// People by pop type and culture together, under the key `type|culture`: who may vote depends on both.
+    pub(crate) pop_by_type_culture: Counter,
     pub(crate) population_by_state: FxMap<i64, Population>,
     pub(crate) population_order: Vec<i64>,
     pub(crate) soldiers_noncolonial: i64,
@@ -258,6 +263,15 @@ pub(crate) struct Scan {
     /// (province, each ideology's share of its people in thousandths, from
     /// ideology number 1 up) for the same provinces.
     pub(crate) ideology: Vec<(i64, Vec<i64>)>,
+    /// (province, the good its RGO makes, how many work it) for every
+    /// province with an RGO that names a good.
+    pub(crate) rgo: Vec<(i64, Sym, i64)>,
+    /// How many RGO employment records named a pop that the province has
+    /// (and that is big enough to hold that many workers), and how many did
+    /// not. Pop types are numbered from 1 in the order of `pop_types`; a
+    /// run where the second count is not small is reading the numbers wrong.
+    pub(crate) job_ok: i64,
+    pub(crate) job_bad: i64,
 }
 
 /// A province's figures in one number: its pops (up to 2^26), its literacy in
@@ -300,6 +314,8 @@ pub(crate) fn read_province(
     let mut in_rgo = false;
     let mut rgo_income = 0.0f64;
     let mut rgo_goods: Option<&[u8]> = None;
+    let mut rgo_jobs: Vec<(Sym, i64, i64)> = Vec::new();
+    let (mut job_type, mut job_index) = (0i64, 0i64);
     let mut pname: Option<&[u8]> = None;
 
     let mut i = at;
@@ -324,6 +340,24 @@ pub(crate) fn read_province(
         // lines of numbers nothing here reads, which used to be searched for
         // an `=` and have their key checked only to be dropped after.
         if depth > 2 {
+            // Inside an RGO, a worker record is five tabs in:
+            //   province_pop_id={ province_id=1  index=1  type=9 }   count=1129
+            // `type` counts pop types from 1 in `pop_types`' order, `index`
+            // is the pop's place among the province's pops of that type.
+            if in_rgo && depth == 5 {
+                if let Some(v) = line.strip_prefix(b"type=") {
+                    job_type = to_int_b(trim_b(v));
+                } else if let Some(v) = line.strip_prefix(b"index=") {
+                    job_index = to_int_b(trim_b(v));
+                } else if let Some(v) = line.strip_prefix(b"count=") {
+                    let n = to_int_b(trim_b(v));
+                    if n > 0 && job_type >= 1 && (job_type as usize) <= pop_types.len() {
+                        rgo_jobs.push((names::intern(&pop_types[job_type as usize - 1]), job_index, n));
+                    }
+                    job_type = 0;
+                    job_index = 0;
+                }
+            }
             continue;
         }
         let eq = match line.iter().position(|&c| c == b'=') {
@@ -451,7 +485,7 @@ pub(crate) fn read_province(
         }
     }
 
-    let parts = Parts { owner, controller, colonial_flag, cores, pops, naval_base, fort, railroad, rgo_income, rgo_goods, name: pname };
+    let parts = Parts { owner, controller, colonial_flag, cores, pops, naval_base, fort, railroad, rgo_income, rgo_goods, rgo_jobs, name: pname };
     accumulate(parts, pid, mob_types, scan, rules, referenced_pops, population_groups);
 }
 
@@ -468,6 +502,9 @@ pub(crate) struct Parts<'a> {
     pub(crate) railroad: f64,
     pub(crate) rgo_income: f64,
     pub(crate) rgo_goods: Option<&'a [u8]>,
+    /// The RGO's employment records: (pop type, the pop's place among the
+    /// province's pops of that type, how many of it work there).
+    pub(crate) rgo_jobs: Vec<(Sym, i64, i64)>,
     pub(crate) name: Option<&'a [u8]>,
 }
 
@@ -483,7 +520,7 @@ pub(crate) fn accumulate(
     referenced_pops: &FxSet<i64>,
     population_groups: &FxMap<i64, i64>,
 ) {
-    let Parts { owner, controller, colonial_flag, cores, pops, naval_base, fort, railroad, rgo_income, rgo_goods, name } = parts;
+    let Parts { owner, controller, colonial_flag, cores, pops, naval_base, fort, railroad, rgo_income, rgo_goods, rgo_jobs, name } = parts;
     // Counted before the owner check: land nobody has colonised still holds
     // people, and they are still part of the world.
     for pop in &pops {
@@ -493,6 +530,17 @@ pub(crate) fn accumulate(
         Some(o) if !o.is_empty() => o,
         _ => return,
     };
+    // Who works this province's RGO: each record names a pop by its type and
+    // its place among the province's pops of that type, so one that is not
+    // there, or is smaller than the count, says the type numbers were read wrong.
+    let mut employed = 0i64;
+    for (kind, index, count) in &rgo_jobs {
+        employed += *count;
+        let kind_name = names::text(*kind).as_bytes();
+        let size = pops.iter().filter(|p| p.kind == kind_name).nth(*index as usize)
+            .map(|p| p.size.map_or(0, to_int_b));
+        if size.is_some_and(|s| s >= *count) { scan.job_ok += 1 } else { scan.job_bad += 1 }
+    }
     let held = controller.filter(|c| !c.is_empty()).unwrap_or(owner);
     let owner_name = names::intern(owner);
     let held_name = if held == owner { owner_name } else { names::intern(held) };
@@ -526,6 +574,13 @@ pub(crate) fn accumulate(
     }
     nat.fort_levels += fort;
     nat.railroad_levels += railroad;
+    for (kind, _, count) in &rgo_jobs {
+        nat.rgo_jobs.add(*kind, *count);
+    }
+    if let Some(g) = rgo_goods.filter(|g| !g.is_empty()) {
+        scan.rgo.push((pid, names::intern(g), employed));
+    }
+    let nat = scan.nations.get_mut(owner).unwrap();
     if rgo_income != 0.0 {
         nat.rgo_income += rgo_income;
         let good = names::intern(rgo_goods.unwrap_or(b""));
@@ -546,6 +601,7 @@ pub(crate) fn accumulate(
     let mut by_culture: Vec<(Sym, i64)> = Vec::new();
     let mut by_religion: Vec<(Sym, i64)> = Vec::new();
     let mut by_ideology = [0.0f64; IDEOLOGIES + 1];
+    let mut joint: Vec<u8> = Vec::with_capacity(48);
 
     for pop in &pops {
         if let Some(id) = pop.id {
@@ -613,6 +669,13 @@ pub(crate) fn accumulate(
                 nat.starving += size;
             }
         }
+        if let Some(c) = pop.culture {
+            joint.clear();
+            joint.extend_from_slice(pop.kind);
+            joint.push(b'|');
+            joint.extend_from_slice(c);
+            nat.pop_by_type_culture.add(names::intern(&joint), size);
+        }
         if let Some(culture) = culture {
             nat.pop_by_culture.add(culture, size);
             if let Some((k, c)) = mob {
@@ -665,7 +728,8 @@ mod tests {
 
     fn scan() -> Scan {
         Scan { world_pop: 0, owners: Vec::new(), names: Vec::new(), nations: FxMap::default(), pop_ids: Vec::new(),
-               pop_kinds: Vec::new(), seen: Vec::new(), layers: Vec::new(), extra: Vec::new(), ideology: Vec::new() }
+               pop_kinds: Vec::new(), seen: Vec::new(), layers: Vec::new(), extra: Vec::new(), ideology: Vec::new(),
+               rgo: Vec::new(), job_ok: 0, job_bad: 0 }
     }
 
     /// As `PROVINCE_FIELDS` reads a pop: a field with no value is no field,

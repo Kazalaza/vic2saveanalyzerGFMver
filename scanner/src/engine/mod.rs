@@ -567,11 +567,15 @@ fn read_bytes(path: &str, reading: &Reading, raw: &[u8],
         layers: Vec::new(),
         extra: Vec::new(),
         ideology: Vec::new(),
+        rgo: Vec::new(),
+        job_ok: 0,
+        job_bad: 0,
     };
     let tables = Tables {
         army_techs: &reading.army_techs,
         navy_techs: &reading.navy_techs,
         reform_keys: &reading.reform_keys,
+        pop_types: &reading.pop_types,
     };
     let (blocks, date, player, countries) = match top_level_blocks(text) {
         Some(blocks) => {
@@ -857,7 +861,7 @@ pub fn bench(args: &[String]) {
         t[1] += c.elapsed().as_secs_f64();
         let c = std::time::Instant::now();
         let tables = Tables { army_techs: &run.reading.army_techs, navy_techs: &run.reading.navy_techs,
-                              reform_keys: &run.reading.reform_keys };
+                              reform_keys: &run.reading.reform_keys, pop_types: &run.reading.pop_types };
         let mut countries = Vec::new();
         let mut rules: FxMap<Vec<u8>, PopulationRules> = FxMap::default();
         let mut referenced = FxSet::default();
@@ -876,7 +880,8 @@ pub fn bench(args: &[String]) {
         let c = std::time::Instant::now();
         let mut scan = Scan { world_pop: 0, owners: Vec::new(), names: Vec::new(), nations: FxMap::default(),
                               pop_ids: Vec::new(), pop_kinds: Vec::new(), seen: Vec::new(),
-                              layers: Vec::new(), extra: Vec::new(), ideology: Vec::new() };
+                              layers: Vec::new(), extra: Vec::new(), ideology: Vec::new(),
+                              rgo: Vec::new(), job_ok: 0, job_bad: 0 };
         for (key, at, stop) in &blocks {
             if !key.is_empty() && key.iter().all(|c| c.is_ascii_digit()) {
                 read_province(&raw, *at, *stop, to_int_b(key), &run.reading.pop_types,

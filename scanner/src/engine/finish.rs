@@ -584,6 +584,8 @@ pub struct Kept {
     pub accepted_cultures: Vec<Sym>,
     pub government: String,
     pub capital: String,
+    /// `ruling_party`, the party's number in the save (0 when the save gives none).
+    pub ruling: i64,
 }
 
 /// One naval profile: [(ship, stats, heavy)].
@@ -872,6 +874,7 @@ fn trim(tag: &str, nat: &mut Nation) -> Kept {
         accepted_cultures: std::mem::take(&mut nat.accepted_cultures),
         government: std::mem::take(&mut nat.government),
         capital: std::mem::take(&mut nat.capital),
+        ruling: if nat.ruling_party.truthy() { nat.ruling_party.as_f64() as i64 } else { 0 },
     }
 }
 

@@ -1,0 +1,91 @@
+SCANNER_SPEC (step52)  -  what the save has that the report still does not hold.   Replaces the SCANNER_SPEC.txt of step51.
+
+Written against YOUR scanner (scanner.rar, flat layout: src/country.rs, src/province.rs, src/engine/*.rs). Where the numbers are in the save I checked them on
+"The_United States of Colombia1901_04_05.v2". Field names under "Report" are my proposal; the pages show a "not in this report" box until the field exists.
+
+DONE IN STEP 51
+ - plurality, war exhaustion            -> series "plurality", "war_exhaustion"                  (tables.rs, EXTRA_METRICS)
+ - alliances, casus belli, reparations  -> DATA.diplomacy[date]                                  (model.rs read_pacts, report.rs diplomacy)
+
+DONE IN STEP 52   (all of it is the payload section DATA.industry; null when no save had any of it)
+ - single factories      DATA.industry.plants[date] = flat rows of 7:  state's first province, owner (index into .owners), building (index into .buildings), level,
+                         workers, the day's income in hundredths (last_income), subsidised 0/1                              (country.rs Plant, model.rs Meta.plants)
+ - RGO goods and workers DATA.industry.rgo[date]    = flat rows of 3:  province, good (index into .goods), workers                (province.rs, Meta.province_rgo)
+ - jobs by pop type      DATA.industry.jobs[date]   = flat rows of 4:  owner, pop type (index into .popTypes), employed in its RGOs, employed in its factories
+ - DATA.industry.check[date] = [records that named a pop the province has, records that did not]
+ Workers are in the game's own pop sizes, like every other count the scanner writes; the page multiplies by POP_SCALE (4) where it shows people.
+ Unemployment is not stored: the page works it out as  (people of a kind, from the pops figures)  minus  (employed in RGOs + employed in factories),  for the kinds that have
+ any job in the save (in yours: farmers, labourers, serfs, slaves, craftsmen, clerks).
+
+ HOW THE SAVE HOLDS IT (so you can check the readers against it)
+   factory, inside a country's  state={ ... state_buildings={ ... } }  (one state_buildings block per factory):
+        state_buildings=
+        {   building="dye_factory"   level=2   stockpile={...}
+            employment={ state_province_id=3251   employees={ { province_pop_id={ province_id=3251  index=0  type=7 }   count=692 } ... } }
+            money=...  last_income=5776.88599  subsidised=yes  produces=...  construction_time_left=93 (only some) ... }
+        "employees" is missing or empty for a factory nobody works in (employment={ state_province_id=N } alone).
+   RGO, inside the province block (depth 5 from the block's own braces):
+        rgo={ employment={ province_id=N  employees={ { province_pop_id={ province_id=N  index=0  type=9 }  count=1129 } ... } }  last_income=...  goods_type="grain" }
+   type  = 1-based number of the pop type in the ALPHABETICALLY SORTED list of the mod's pop types  (your save: aristocrats 1 ... craftsmen 7, farmers 8, labourers 9,
+           officers 10, serfs 11, slaves 12, soldiers 13).  front/mod.rs already builds that list: the vanilla twelve plus the mod's poptypes/*.txt, sorted.
+   index = 0-based place of the pop among the province's pops OF THAT TYPE, in the order the block lists them;  count <= that pop's size, always.
+   Checked on the whole 1901 save: 15,513 RGO records, every one names a pop that exists and is at least as big as the count; 1,766 factories (the same number as `building="`
+   in the save), 3,588 RGOs with a good.
+   If the scanner is run WITHOUT the mod that adds a pop type (here: serfs), the list is one short, every type after it shifts by one, and about 1.6% of the records stop fitting.
+   That is what `check` is for; the Industry pages print a warning when more than 1% of the records do not fit.
+
+ NOT READ (known gaps)
+   - A save that reads through the token walk (src/engine/walk.rs, the fallback for a save whose layout the normal reader does not recognise) gives no factories and no jobs.
+     Its date is then simply missing from DATA.industry and the pages say so for that save.
+   - state_buildings keys that are in the save but not exported: money, last_spending, pops_paychecks, unprofitable_days, days_without_input, produces, leftover, priority,
+     profit_history_*, construction_time_left. I do not know for certain what construction_time_left means (it appears on a factory that also has workers and a level, so it may be
+     an upgrade in progress); it is not drawn. A factory's profit would be last_income minus last_spending: last_spending is cheap to add as one more column of `plants`.
+   - Artisans' employer (their production_type, e.g. "artisan_glass") is read by province.rs already for output; it is not in `jobs` (artisans are not employed through an RGO or a factory).
+   - Which pop of a province works a given RGO (the index) is checked but not exported; only the pop type is, since that is all the unemployment figure needs.
+
+STILL OPEN, in the order I would do them
+
+ 1. Ruling party (name, ideology)                                  Stability, Countries
+    country.rs already reads ruling_party (the number, e.g. 6203 in the save) and finish.rs maps it to the mod's war_policy. modread.rs party_policies() reads the mod's
+    party entries (common/party.txt: party={ name= start_date= end_date= ideology= ... war_policy= }); it needs to keep name and ideology too. Index = position in the
+    list of parties in file order, which is what finish.rs already relies on.
+    Report: facts[date][tag].party = name, .party_ideology = ideology.
+
+ 2. Reforms                                                        Stability, Countries
+    country.rs keeps the reform keys the mod's rules ask for (reform_keys -> nat.reforms), only rules.rs uses them. A reform is a scalar key in the country block holding the
+    option's name; "how far along" needs the option order from the mod (common/issues.txt, in file order).
+    Report: per nation, political and social reforms each as (index of chosen option, number of options), or just a lag figure.
+
+ 3. Rebels                                                         Stability
+    Top-level rebel_faction blocks (and the units of a revolt) are not read. Report: per nation, provinces in revolt / rebel units.
+
+ 4. Officers not in a battle                                       Military
+    country.rs drops the country's `leader` blocks; wars.rs reads only war leaders.
+
+ 5. Spheres of influence and guarantees                            Geopolitics
+    What the save shows (1901.4.5; the GPs there are GER ENG FGC RUS FRA USA ITA SPA):
+      - The diplomacy block has NO sphere or guarantee entries (only alliance, vassal, substate, casus_belli, reparations). casus_belli entries of type add_to_sphere (20 of them)
+        are the right to demand a sphere, not a sphere.
+      - Each Great Power's country block has, per other country, a relation entry:  TAG={ value=-30  level=1  level_changed_date="1889.10.11"  influence_value=25.000 }.
+        level occurs as 0 (many), 1, 3, 4, 5; GER has exactly one level 5 (SLO, influence_value 0.28).
+      - Each Great Power's block also has  influence={ "POR"="1" "LUX"="1" ... }  (GER: POR LUX SWI TUR KUK all "1"; FGC: ARC=1 WNT PUR EGY NET POR all "3"; USA: 11 entries "1").
+      - military_access={id= value=} and rival={id= value=} entries sit in each country's `ai` block (the AI's own wish lists: threat, antagonize, befriend, protect, rival,
+        military_access, each with a weight). They are AI intentions, not treaties; "rival" would give a cheap "AI rivals" line if you want it.
+    I could not tell from one save whether level 5 is "in sphere" and what "1" and "3" in the influence list stand for, so the scanner does not export them and the page
+    does not draw them. ONE THING TO CHECK IN THE GAME, in that save: open Germany's (or any Great Power's) diplomacy / influence screen and note (a) which countries show as in its
+    sphere, (b) at what influence level Slovenia stands for Germany, and (c) what the FGC (your nation) screen says for Portugal, Netherlands, Egypt (my guess: "friendly"). With that,
+    it is one more reader in model.rs next to read_pacts and a "sphere" kind in the page.
+
+HOW THE SAVE'S DIPLOMACY BLOCK LOOKS (so you can check read_pacts against it)
+    diplomacy=
+    {
+        alliance=   { first="HDJ" second="EGY" end_date="1840.1.1" start_date="1386.9.5" }     136 of them; some already ended (end_date before the save date)
+        vassal=     { first="QNG" second="MGL" end_date="1937.1.1" start_date="1691.1.1" }
+        substate=   { first="QNG" second="SZC" end_date="1937.1.1" start_date="1830.1.1" }
+        casus_belli={ type="nocasusbelli" first="SOK" second="ILO" start_date="1830.6.30" }   257; 205 are "nocasusbelli", the rest add_to_sphere 20, gunboat 14, humiliate 4, ...
+        reparations={ first="SOK" second="BKF" start_date="1876.9.29" }
+    }
+    Note: many "alliances" are scripted ones with a far end date (ENG with its Indian princely states, until 1949.1.1); they are real in the game, so they are drawn.
+
+SAME RULE AS BEFORE
+ Anything that changes what the scanner outputs changes the recorded answers in testkit/expected; run the testkit's update after each step.

@@ -85,6 +85,25 @@ const METRICS: [(&str, &str, &str); 45] = [
     ("pop_rich", "Rich strata", "count"),
 ];
 
+/// Measures the page reads that a spec written before them does not declare.
+/// They are appended, at the end and only where the spec has not named them,
+/// so a spec that does (`report.METRICS` with them in) is left exactly as it
+/// is and one that does not still gets them. Their columns are in
+/// `spending.BASE_COLUMNS` already.
+const EXTRA_METRICS: [(&str, &str, &str); 2] = [
+    ("war_exhaustion", "War exhaustion", "decimal"),
+    ("plurality", "Plurality", "decimal"),
+];
+
+fn with_extras(mut metrics: Vec<(String, String, String)>) -> Vec<(String, String, String)> {
+    for (key, label, fmt) in EXTRA_METRICS.iter() {
+        if !metrics.iter().any(|m| m.0 == *key) {
+            metrics.push((key.to_string(), label.to_string(), fmt.to_string()));
+        }
+    }
+    metrics
+}
+
 const BASE_COLUMNS: [&str; 68] = [
     "date", "year", "tag", "is_player", "primary_culture", "civilized",
     "provinces", "states", "total_pop", "accepted_pop", "accepted_pct",
@@ -140,7 +159,7 @@ impl Tables {
             }
         }
         Tables {
-            metrics: triples(t.at("metrics")),
+            metrics: with_extras(triples(t.at("metrics"))),
             growth: triples(t.at("growth")),
             gain: triples(t.at("gain")),
             colours: strs(t.at("colours")),
@@ -182,7 +201,7 @@ impl Tables {
             }
         }
         Tables {
-            metrics: owned(&METRICS),
+            metrics: with_extras(owned(&METRICS)),
             growth: owned(&[("pop_growth", "total_pop", "Population growth (%/yr)"),
                             ("accepted_growth", "accepted_pop", "Accepted-culture growth (%/yr)")]),
             gain: owned(&[("pop_gain", "total_pop", "Population gain (per save)"),

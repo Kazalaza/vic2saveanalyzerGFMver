@@ -458,6 +458,7 @@ struct Pats {
     strata: Re,
     country_entry: Re,
     war_policy: Re,
+    party_ideology: Re,
     word_block: Re,
     impact: Re,
     region: Re,
@@ -491,6 +492,7 @@ impl Pats {
             strata: Re::new(r"(?<![\w.])strata\s*=\s*(\w+)"),
             country_entry: Re::with(r#"^\s*([A-Z0-9]{3})\s*=\s*"?([^"\r\n]+?)"?\s*$"#, true, false),
             war_policy: Re::new(r"war_policy\s*=\s*(\w+)"),
+            party_ideology: Re::new(r"(?:^|\s)ideology\s*=\s*(\w+)"),
             word_block: Re::new(r"(\w+)\s*=\s*\{"),
             impact: Re::new(r"mobilization_impact\s*=\s*([-\d.]+)"),
             region: Re::new(r"([A-Za-z0-9_]+)\s*=\s*\{([^{}]*)\}"),
@@ -1262,6 +1264,27 @@ impl Reader {
             let text = self.plain(&target)?;
             for block in self.named_blocks(&text, b"party") {
                 out.push(match self.re.war_policy.search(block, 0) {
+                    Some(m) => m.group(block, 1).to_vec(),
+                    None => Vec::new(),
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    /// The ideology of every party, in the same order as `party_policies`: the number
+    /// a nation's `ruling_party` gives, less one, picks the entry.
+    fn party_ideologies(&self) -> D<Vec<Vec<u8>>> {
+        let mut out = Vec::new();
+        for (_tag, rel) in self.country_entries()? {
+            let rel = l1(&rel).replace('/', &SEP.to_string());
+            let target = self.resolved_file(&["common", &rel]);
+            if !is_file(&target) {
+                continue;
+            }
+            let text = self.plain(&target)?;
+            for block in self.named_blocks(&text, b"party") {
+                out.push(match self.re.party_ideology.search(block, 0) {
                     Some(m) => m.group(block, 1).to_vec(),
                     None => Vec::new(),
                 });
@@ -2371,6 +2394,7 @@ pub fn export(path: &str) -> D<J> {
     put("path", J::Str(path.to_string()));
     put("invention_sequence", J::List(r.invention_sequence()?));
     put("party_policies", J::List(r.party_policies()?.iter().map(|p| js(p)).collect()));
+    put("party_ideologies", J::List(r.party_ideologies()?.iter().map(|p| js(p)).collect()));
     put("localisation", smap(&r.read_localisation()?));
     put("base_prices", fmap(&r.base_prices()?));
     put("country_order", J::List(r.country_entries()?.iter().map(|(t, _)| js(t)).collect()));
@@ -2425,26 +2449,6 @@ pub fn export(path: &str) -> D<J> {
     put("flag_roots", J::List(r.flag_roots()));
     put("map_bmp", J::Str(if has_map { bmp } else { String::new() }));
     put("map_csv", J::Str(if has_map { csv } else { String::new() }));
-    // A mod that brings its own provinces often leaves the relief files to the game: look in the map's own folder, then
-    // the game's, then the mod's.
-    let find_relief = |n: &str| -> String {
-        let mut roots = vec![r.map_source()];
-        if let Some(b) = &r.base {
-            roots.push(b.clone());
-        }
-        roots.push(r.path.clone());
-        for root in roots {
-            let f = joins(&root, &["map", n]);
-            if is_file(&f) {
-                return f;
-            }
-        }
-        String::new()
-    };
-    let (topology, heightmap) = (find_relief("topology.bmp"), find_relief("heightmap.bmp"));
-    let (relief, relief2) = if !topology.is_empty() { (topology, heightmap) } else { (heightmap, String::new()) };
-    put("height_bmp", J::Str(if has_map { relief } else { String::new() }));
-    put("height_bmp2", J::Str(if has_map { relief2 } else { String::new() }));
     Ok(J::Obj(out))
 }
 

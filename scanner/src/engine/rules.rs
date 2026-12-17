@@ -77,6 +77,8 @@ pub struct Mod {
     pub path: String,
     pub invention_sequence: Vec<Invention>,
     pub party_policies: Vec<String>,
+    /// Each party's ideology, in the order of `party_policies`.
+    pub party_ideologies: Vec<String>,
     pub localisation: FxMap<String, String>,
     pub base_prices: J,
     pub country_order: Vec<String>,
@@ -123,10 +125,6 @@ pub struct Mod {
     pub flag_roots: Vec<String>,
     pub map_bmp: String,
     pub map_csv: String,
-    /// The relief bitmap, when the mod or the game has one.
-    pub height_bmp: String,
-    /// The other of the two relief files, when the game has both.
-    pub height_bmp2: String,
     /// Settled against the campaign (`decode_indices`); None is "cannot".
     pub index_base: Option<i64>,
     /// The map's bitmap as (width, height, runs), when it was decoded ahead.
@@ -311,6 +309,7 @@ impl Mod {
             path: j.at("path").str().to_string(),
             invention_sequence,
             party_policies: strings(j.at("party_policies")),
+            party_ideologies: strings(j.at("party_ideologies")),
             localisation: texts(j.at("localisation")),
             base_prices: j.at("base_prices").clone(),
             country_order: strings(j.at("country_order")),
@@ -359,8 +358,6 @@ impl Mod {
             flag_roots: strings(j.at("flag_roots")),
             map_bmp: j.at("map_bmp").str().to_string(),
             map_csv: j.at("map_csv").str().to_string(),
-            height_bmp: j.at("height_bmp").str().to_string(),
-            height_bmp2: j.at("height_bmp2").str().to_string(),
             index_base: None,
             raster: None,
             dense: None,

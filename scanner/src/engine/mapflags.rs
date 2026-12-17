@@ -113,79 +113,6 @@ pub fn province_raster(bmp: &str, csv: &str, scale: i64) -> (i64, i64, Vec<(i64,
 }
 
 
-/// The game's relief bitmap (`topology.bmp`, or `heightmap.bmp`) as a grey grid of at most `max_w` columns,
-/// (width, height, bytes top row first), or (0, 0, []) when there is none or it is not a format read here.
-/// 8-bit files with a palette are taken by the palette's brightness, 24-bit by theirs; a box average
-/// brings it down, so a thin ridge is not lost to skipping.
-pub fn height_grid(path: &str, max_w: i64) -> (i64, i64, Vec<u8>) {
-    let none = (0, 0, Vec::new());
-    if path.is_empty() {
-        return none;
-    }
-    let data = match std::fs::read(path) {
-        Ok(d) => d,
-        Err(_) => return none,
-    };
-    if data.len() < 54 || &data[..2] != b"BM" {
-        return none;
-    }
-    let u32at = |i: usize| u32::from_le_bytes(data[i..i + 4].try_into().unwrap());
-    let offset = u32at(10) as usize;
-    let dib = u32at(14) as usize;
-    let width = i32::from_le_bytes(data[18..22].try_into().unwrap()) as i64;
-    let raw_h = i32::from_le_bytes(data[22..26].try_into().unwrap()) as i64;
-    let bpp = u16::from_le_bytes(data[28..30].try_into().unwrap()) as i64;
-    let compression = u32at(30);
-    if compression != 0 || width <= 0 || raw_h == 0 || !(bpp == 8 || bpp == 24 || bpp == 32) {
-        return none;
-    }
-    let height = raw_h.abs();
-    let stride = (((width * bpp + 31) / 32) * 4) as usize;
-    if offset + stride * height as usize > data.len() {
-        return none;
-    }
-    let mut grey = [0u8; 256];
-    if bpp == 8 {
-        let table = 14 + dib;
-        for i in 0..256 {
-            let at = table + i * 4;
-            grey[i] = if at + 2 < data.len() && at < offset {
-                let (b, g, r) = (data[at] as u32, data[at + 1] as u32, data[at + 2] as u32);
-                ((r * 30 + g * 59 + b * 11) / 100) as u8
-            } else {
-                i as u8
-            };
-        }
-    }
-    let step = ((width + max_w - 1) / max_w).max(1);
-    let (ow, oh) = (width / step, height / step);
-    if ow < 2 || oh < 2 {
-        return none;
-    }
-    let mut out = vec![0u8; (ow * oh) as usize];
-    for oy in 0..oh {
-        for ox in 0..ow {
-            let mut sum = 0u32;
-            for dy in 0..step {
-                let sy = oy * step + dy;
-                let row = sy as usize;      // the file's first row is the top, as `province_raster` reads it
-                for dx in 0..step {
-                    let sx = (ox * step + dx) as usize;
-                    sum += match bpp {
-                        8 => grey[data[offset + row * stride + sx] as usize] as u32,
-                        _ => {
-                            let at = offset + row * stride + sx * (bpp as usize / 8);
-                            (data[at + 2] as u32 * 30 + data[at + 1] as u32 * 59 + data[at] as u32 * 11) / 100
-                        }
-                    };
-                }
-            }
-            out[(oy * ow + ox) as usize] = (sum / (step * step) as u32) as u8;
-        }
-    }
-    (ow, oh, out)
-}
-
 fn b36(mut n: i64, out: &mut String) {
     const D: &[u8; 36] = b"0123456789abcdefghijklmnopqrstuvwxyz";
     if n <= 0 {
@@ -304,7 +231,7 @@ pub fn flag_suffixes(government: &str, styles: &FxMap<String, (String, bool)>) -
 /// `_read_tga`: (width, height, rgb) of a TGA, or None. Uncompressed and
 /// run-length images are read as true colour (15, 16, 24 or 32 bits), with a
 /// colour map (8-bit indices) or in grey (8 bits): the game takes all of them.
-fn read_tga(blob: &[u8]) -> Option<(usize, usize, Vec<u8>)> {
+pub(crate) fn read_tga(blob: &[u8]) -> Option<(usize, usize, Vec<u8>)> {
     if blob.len() < 18 {
         return None;
     }
@@ -479,25 +406,118 @@ fn write_png(width: usize, height: usize, rgb: &[u8]) -> Vec<u8> {
     out
 }
 
-/// `flag_images(path, [tag], {tag: government}, styles=styles)[tag]`: the
-/// flag as a PNG data URI, or None.
-pub fn flag_image(roots: &[String], tag: &str, government: &str,
-                  styles: &FxMap<String, (String, bool)>) -> Option<String> {
+/// One flag file of a tag, read: (width, height, rgb), or None when there is no such file or it cannot be read.
+fn load_flag(roots: &[String], tag: &str, suffix: &str) -> Option<(usize, usize, Vec<u8>)> {
+    let name = format!("{}{}.tga", tag, suffix);
+    let found = roots.iter().map(|r| std::path::Path::new(r).join(&name)).find(|p| p.is_file())?;
+    std::fs::read(&found).ok().and_then(|b| read_tga(&b))
+}
+
+/// A picture as the report carries a flag: shrunk, as a PNG data URI.
+fn flag_uri(img: (usize, usize, Vec<u8>)) -> String {
+    let (w, h, rgb) = shrink(img.0, img.1, img.2, 46);
+    let mut uri = String::from("data:image/png;base64,");
+    deflate::base64_into(&mut uri, &write_png(w, h, &rgb));
+    uri
+}
+
+/// One colour all over: a stand-in the mod ships so that every slot has a file, not a flag.
+fn is_flat(rgb: &[u8]) -> bool {
+    rgb.len() >= 3 && rgb.chunks_exact(3).all(|p| p == &rgb[..3])
+}
+
+/// The nation's other flag files, in the order to try them when the one its
+/// government names is a stand-in: the variant its ruling party's ideology
+/// asks for first (the Soviet or the fascist flag), else the plain flag, then
+/// the rest.
+fn stand_in_order(ideology: &str) -> [&'static str; 5] {
+    match ideology {
+        "communist" => ["_communist", "", "_republic", "_monarchy", "_fascist"],
+        "fascist" => ["_fascist", "", "_monarchy", "_republic", "_communist"],
+        _ => ["", "_monarchy", "_republic", "_communist", "_fascist"],
+    }
+}
+
+/// `flag_images(path, [tag], {tag: government}, styles=styles)[tag]`, with the
+/// file ending the picture came from and whether it replaced a stand-in.
+///
+/// GFM gives a puppet the government `colonial_company`, whose flag type is
+/// `slot1` (`slot2`, `slot4` for the others): the game flies `TAG_slot1.tga`.
+/// For Poland or Finland that file is a drawn flag. For most others it is a
+/// solid square shipped so that the slot has a file -- Norway, Estonia, Posen,
+/// Wallachia -- while their own flags are in `TAG.tga` and `TAG_monarchy.tga`.
+/// A slot file that is one flat colour is taken for what it is, and the nation
+/// flies its own flag (chosen by the ruling party's ideology) if it has one that is not flat.
+/// The flag as a PNG data URI: (ending of the file used, replaced a stand-in, picture).
+pub fn flag_pick(roots: &[String], tag: &str, government: &str,
+                 styles: &FxMap<String, (String, bool)>, ideology: &str) -> Option<(String, bool, String)> {
+    let mut first: Option<(String, (usize, usize, Vec<u8>))> = None;
     for suffix in flag_suffixes(government, styles) {
-        let name = format!("{}{}.tga", tag, suffix);
-        let found = roots.iter().map(|r| std::path::Path::new(r).join(&name))
-            .find(|p| p.is_file());
-        let found = match found {
-            Some(f) => f,
-            None => continue,
-        };
-        let image = std::fs::read(&found).ok().and_then(|b| read_tga(&b));
-        if let Some((w, h, rgb)) = image {
-            let (w, h, rgb) = shrink(w, h, rgb, 46);
-            let mut uri = String::from("data:image/png;base64,");
-            deflate::base64_into(&mut uri, &write_png(w, h, &rgb));
-            return Some(uri);
+        if let Some(img) = load_flag(roots, tag, &suffix) {
+            first = Some((suffix, img));
+            break;
         }
     }
-    None
+    let (suffix, img) = first?;
+    if suffix.starts_with("_slot") && is_flat(&img.2) {
+        for alt in stand_in_order(ideology) {
+            if let Some(other) = load_flag(roots, tag, alt) {
+                if !is_flat(&other.2) {
+                    return Some((alt.to_string(), true, flag_uri(other)));
+                }
+            }
+        }
+    }
+    Some((suffix, false, flag_uri(img)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An uncompressed 24-bit TGA, 2 x 2, with the given four (b, g, r) pixels.
+    fn tga(px: [[u8; 3]; 4]) -> Vec<u8> {
+        let mut v = vec![0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 2, 0, 24, 0x20];
+        for p in px {
+            v.extend_from_slice(&p);
+        }
+        v
+    }
+
+    fn put(dir: &std::path::Path, name: &str, bytes: &[u8]) {
+        std::fs::write(dir.join(name), bytes).unwrap();
+    }
+
+    /// A slot flag that is one flat colour is a stand-in: the nation flies its own
+    /// flag, the Soviet or the fascist one when its ruling party's ideology asks for it.
+    /// A drawn slot flag stays, and so does a flat one when nothing better exists.
+    #[test]
+    fn flat_slot_flag_is_replaced_by_the_nations_own() {
+        let dir = std::env::temp_dir().join(format!("vic2scan_flags_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let flat = tga([[180, 109, 0]; 4]);
+        let drawn = tga([[0, 0, 200], [255, 255, 255], [0, 0, 200], [255, 255, 255]]);
+        let green = tga([[0, 120, 0], [255, 255, 255], [0, 120, 0], [255, 255, 255]]);
+        let black = tga([[20, 20, 20], [90, 90, 90], [20, 20, 20], [90, 90, 90]]);
+        put(&dir, "AAA_slot1.tga", &flat);
+        put(&dir, "AAA.tga", &green);
+        put(&dir, "AAA_fascist.tga", &black);
+        put(&dir, "BBB_slot1.tga", &drawn);
+        put(&dir, "BBB.tga", &green);
+        put(&dir, "CCC_slot1.tga", &flat);
+        put(&dir, "CCC.tga", &flat);
+        let roots = vec![dir.to_string_lossy().to_string()];
+        let mut styles: FxMap<String, (String, bool)> = FxMap::default();
+        styles.insert("colonial_company".into(), ("slot1".into(), true));
+        let pick = |tag: &str, ideology: &str| flag_pick(&roots, tag, "colonial_company", &styles, ideology);
+        let (suffix, replaced, _) = pick("AAA", "liberal").unwrap();
+        assert!(replaced && suffix.is_empty());
+        let (suffix, replaced, _) = pick("AAA", "fascist").unwrap();
+        assert!(replaced && suffix == "_fascist");
+        let (suffix, replaced, _) = pick("BBB", "communist").unwrap();
+        assert!(!replaced && suffix == "_slot1");
+        let (suffix, replaced, _) = pick("CCC", "liberal").unwrap();
+        assert!(!replaced && suffix == "_slot1");
+        std::fs::remove_dir_all(&dir).ok();
+    }
 }
