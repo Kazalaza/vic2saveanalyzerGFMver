@@ -1,4 +1,57 @@
-step62 = cleaner exported country maps, in both looks (atlas and web): the map fills more of the sheet, cities and railways are smaller, less clutter around the country.
+step64 = two things on top of step63 (and so of everything since step55; this one package replaces them all):
+  1. The plate's insets (the small windows for far-flung land of the country and its subjects) now carry the same figures as the main map: population, literacy, GDP... whichever layer and Values switch you have on, in both looks.
+  2. A new tab, World > Web map: the whole world drawn like Google Maps / OSM (the web look of the plate), which you pan and zoom.
+This step changes template.py only (the source modules are kept in step in tools/: atl_map.js, atl_page.js, atl_text.js, and the new tools/wmap.js). The scanner is the same as in step61.
+
+WHAT TO DO: same as before - copy template.py, cargo build --release --manifest-path scanner/Cargo.toml, run the analyzer again (an old report.html keeps its old code, so it has neither the tab nor the inset figures). Scanner sources: only if you have not installed step61 yet (that one needs a rescan with --no-cache).
+
+1. FIGURES ON THE INSETS
+ - Each window shows the figure of the layer for the states it holds, the country's own and its subjects' (a puppet's states are counted from the puppet's own figures, so a colony shows the colony's, not the mother country's). Where the state is large enough the figure sits inside it (with its name above it when State names is on); a state too small for it gets the figure beside it, so its colour stays visible; a figure that fits nowhere is left out rather than written over another.
+ - It follows the same switches as the main map: nothing is written unless a layer is chosen and Values is on (or State names for the names). No new setting.
+ - Both looks (atlas serif, web sans), main plate unchanged (pixel-compared against the step63 render outside the windows).
+
+2. THE WEB MAP TAB (World > Web map)
+ - What it is: the whole world at the chosen save, drawn with the plate's web look: flat pale colours (the nations' own), grey lettering with white halos, purple dashed borders, light-blue sea with sea names, capitals and the most populous cities as dots with names, railways as grey lines with white dashes. It is not a map of tiles: the picture is drawn by the same code as the plates, re-drawn (and re-lettered) for each zoom, so names appear as you zoom in, as on an online map.
+ - Use: scroll wheel or the + / - buttons to zoom (to 40x), drag to move, double-click to zoom on a point, the circular arrow goes back to the whole world. Hover a province for a tooltip (province, state, country, people, and the layer's figure); click it to pin the facts under the map, with the flag and an "Open this country" button that jumps to that country's page on the Population tab.
+ - Own save picker and layer picker (the same statistics as the World tab: country ones colour whole countries, province ones colour provinces; the key sits in the corner). With a layer on and Values on, every country's name carries its figure under it where it fits (province layers: total or average per country, e.g. people added up, literacy averaged by population, output added up).
+ - Switches: Names, Values, Cities, Railways, Provinces (faint province lines), Seas. Cities and capitals are more numerous the closer you are; railways appear from about 2x (grey, only between the big cities of each country, 16 biggest networks in view); province lines from about 3x.
+ - Export view: saves exactly what is on screen (so zoom first to choose the area, or leave it on the whole world) as a PNG up to about 16,000 px wide with an information card, the key and a credit line, at the same ladder of fallbacks as the plate export. The whole world comes out at about 14,800 x 6,800 px (13 MB, 6 s in my sandbox).
+ - Speed: a full redraw takes about 0.6-1.2 s at the whole-world zoom and less when zoomed in (my sandbox, your 1855 report). While it draws, the old picture is stretched in place, and a small "Drawing..." sign shows. A pan that stays inside the margin of the picture does not redraw.
+ - Changes in shared code (all small and off by default for the plates): atlGround takes a thinning/smoothing/ribbon option (o.st, o.smooth, o.ribbonK); atlLetter can letter a world (o.world: country names with figures, a quicker search) and takes states of several owners (o.stateOwners, o.pointFigs for the insets); populationStateFigures can group by country; the layer legend in the corner is built by wmLegend.
+
+IF YOU WANT TO TUNE IT (template.py, in the block that starts "The world as an online map")
+ - how many cities per zoom:  wantCap / wantCity in wmCities     railways from:  sc >= .45     province lines from:  sc >= .8
+ - margin around the picture (pan without redrawing):  WM_OVER = .18    highest zoom:  WM_MAXZ = 40
+ - size of the viewport:  in wmSize (height is the window minus 250 px, at most 46% of the width, between 440 and 820 px)
+ - country names:  nCap / nMin / nameArea in wmPaint (largest and smallest lettering, smallest country that is named)
+
+TESTS (my sandbox, headless Chromium, your finished 1855 report)
+ - Web map: the tab opens, draws, all six switches, save and layer pickers (nation colours, GDP, literacy, ideology, culture), hover tooltip, click readout, wheel zoom (6 steps to 6.8x, redrawn after it settles), small drag (no redraw) and big drag (redraw), reset, Export view (14,784 x 6,798 px, crops sharp). No page errors on any tab. Pictures looked at at 1x, 3x, 8x and 14x on Europe/the British Isles.
+ - Insets: UK (atlas, population) and France (web, literacy) plates at 3.2x, all windows looked at; the main plate pixel-compared with step63.
+NOT RUN: the full page test suite and cargo build/tests (my working folder was reset and has no Cargo.toml; the scanner is unchanged since step61), touch (pinch) zoom, Windows, a very long session of zooming (memory: the screen keeps one picture of about 2,000 x 900 px at a time).
+
+---- step63 notes below ----
+
+step63 = a much larger exported picture, on top of step62 (cleaner maps, smaller cities and railways) and everything before it (steps 55-62), so this one package replaces them all.
+This step changes template.py only (and tools/atl_page.js, kept in step with it). The scanner is the same as in step61.
+
+WHAT TO DO: same as step62 below - copy template.py, cargo build --release --manifest-path scanner/Cargo.toml, run the analyzer again (an old report.html keeps the old export code). Scanner sources: only if you have not installed step61 yet (that one needs a rescan with --no-cache).
+
+THE NEW EXPORT SIZE
+ - Before: atlas 8,544 px wide, web 8,000 px wide, for every country. Now the export works out the biggest picture a browser will safely keep in one canvas and draws that: about 12,000 to 15,600 px on the long side depending on the country (Belgium 13,350 x 14,220, Russia 15,593 x 11,544, Chile 12,175 x 15,664 in the atlas look; USA 15,600 x 10,893, Chile 12,600 x 15,070 in the web look), roughly 2.5 to 3 times the pixels of before. Lettering, rails and borders are sharp at that size (checked at 100% crops).
+ - How the size is chosen: the plate is first drawn small (about a second) to learn its shape (the page under the map changes the height), then the scale is the largest that keeps it under 200 million pixels and 16,000 px on a side (Chrome refuses a single picture above 268 million pixels). The old fallback stays: if the browser cannot draw or save that size, it tries 75% of it, then 8, 6, 4.5 and 3.2 (tested by making the browser refuse anything wider than 9,000 and 5,000 px: it landed on 8,544 and 4,806 px).
+ - Cost: the PNG is 40-50 MB for the atlas look and 10-20 MB for the web look, it takes about 8-35 s to make (Russia is the slowest: it has the most provinces), and the browser needs roughly 2-3 GB of memory while it draws. If the tab ever dies on a small machine, lower ATL_MAXPX (200e6) in atlasExportTop in template.py, for instance to 120e6 (about 11,000 x 11,000 px); ATL_MAXSIDE (16000) and ATL_KMAX (16) are there too.
+ - The Export button's tooltip now says "up to about 16,000 pixels wide, as large as the browser can make".
+ - Image viewers: a 200-megapixel PNG opens in Windows Photos, browsers and editors, but some older viewers refuse it; that is what the smaller rungs of the ladder are for if you need one (lower ATL_MAXPX).
+
+TESTS (my sandbox, on your finished 1855 report)
+ - The real Export button, both looks: atlas Belgium 8 s, Russia 35 s, Chile 15 s; web USA 6 s, Chile 9 s; peak browser memory while drawing about 2.8 GB at 238 megapixels (so about 2.4 GB at the 190-200 the export uses). Full-size crops show the same picture as before, only sharper.
+ - Probe sizes for Belgium, Chile, Russia, the USA in both looks all came out under 200 million pixels and 16,000 px.
+NOT RUN: the full page test suite and cargo build (my working folder was reset earlier; the scanner is unchanged), Windows.
+
+---- step62 notes below ----
+
+step62 part = cleaner exported country maps, in both looks (atlas and web): the map fills more of the sheet, cities and railways are smaller, less clutter around the country.
 It contains steps 55-61 too, so this one package replaces them all. This step changes template.py only (plus the atlas source modules in tools/atl_*.js, kept in step with it). The scanner is the same as in step61.
 
 WHAT TO DO
@@ -7,7 +60,7 @@ WHAT TO DO
  3. Run the analyzer again so the report is built with the new template (an old report.html keeps its old look: the export code lives inside the report). The cache is fine for this; only step61's flag fix needs --no-cache once.
 
 WHAT CHANGED (both looks unless it says otherwise)
- - Larger map on the sheet: the frame now hugs the country (1.16x its size instead of 1.3x, and a smaller minimum width for tiny countries, so Belgium or Luxembourg are no longer lost in their neighbours). The sheet is at least square (it was 1.12 : 1), so thin tall countries such as Chile also get more scale. Export size is unchanged (about 8,500 px wide atlas, 8,000 px web).
+ - Larger map on the sheet: the frame now hugs the country (1.16x its size instead of 1.3x, and a smaller minimum width for tiny countries, so Belgium or Luxembourg are no longer lost in their neighbours). The sheet is at least square (it was 1.12 : 1), so thin tall countries such as Chile also get more scale. (The export size itself changed in step63, see above.)
  - Smaller cities and railways: about 30% smaller dots, rails, ties and outlines; the city names shrink less (about 12%) so they stay readable. The legend swatches follow.
  - Less clutter: the neighbours' railways are drawn thinner and paler, trunk lines only (no spurs), from the 4 biggest networks (was 8); only 2 named cities per neighbour and 16 in all (was 3 and 30); at most 9 sea names (was 26); the nation's own name is lettered on the map only where it can be read (22 px floor), so it no longer squeezes onto a thin country like Chile; in the atlas look the neighbours' names have a thinner halo.
  - The atlas look is otherwise as before (checkered neatline, compass, paper, sea contours, insets).
@@ -16,7 +69,6 @@ IF YOU WANT TO TUNE IT (search these in template.py)
  - symbol size:  SYM: .72 (two places, one per look; 1 = the old size)
  - how close the frame is:  bw * 1.16, bh * 1.16 * ar, MAP.w * .016  (in atlFrame; 1.3 and .022 were the old values)
  - sea names:  seaNamed >= 9      neighbours' railways:  .slice(0, 4)
- - If you meant a bigger picture in pixels: the ladder of export sizes is the list [8, 6, 4.5, 3.2]; a taller top step risks the browser refusing the picture, which is why I did not touch it.
 
 TESTS (my sandbox, on your finished 1855 report)
  - Belgium, Chile and the USA drawn in both looks at 2x and looked at; the real Export button at full size: atlas Belgium 8544x9101 and Chile 8544x10992, web Belgium 8000x7677 and Chile 8000x9568; full-size crops checked for sharpness. Insets, the vote panel and the key follow the new sizes.

@@ -269,7 +269,7 @@ function atlPlaceName(room, o) {
   if (FtopRoom < o.Fmin) return null;
   // candidate middles: a sparse grid over the room, where the room is at least big enough for the smallest type
   const need0 = half * o.Fmin, cand = [];
-  const sg = Math.max(1, Math.ceil(Math.sqrt(gw * gh / 1100)));
+  const sg = Math.max(1, Math.ceil(Math.sqrt(gw * gh / (o.cands || 1100))));
   for (let j = 1; j < gh - 1; j += sg) for (let i = 1; i < gw - 1; i += sg) {
     const v = d[j * gw + i];
     if (v >= need0) cand.push([x0 + (i - .5) * wc, y0 + (j - .5) * wc, v]);

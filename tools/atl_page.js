@@ -209,7 +209,7 @@ function atlInsetPlan(S, frame, cssW, cssH) {
     let label = labelOf(c);
     if (used.has(label)) { const own = placeOf(c); if (own && !used.has(own)) label = own; }
     used.add(label);
-    return {box: c.box, label};
+    return {box: c.box, label, owners: [...new Set(c.items.map(it => it.owner))]};
   })};
 }
 
@@ -312,14 +312,33 @@ function atlFrame(S) {
 }
 
 /* One window of the plate, at `r` on `g`: a small plate of its own with a caption strip and a double rule. */
+/* The state names and the figure of the layer shown, inside a window: the states of the country and of its subjects that the window
+   holds. A name goes in only where it fits (otherwise the figure alone does); both follow the State names and Values switches. */
+function atlInsetLetters(g, r, S, k, geo, sh) {
+  const wantFigs = !!(popShowValues && popLayer);
+  if ((!wantFigs && !popShowStates) || !geo || !geo.c || !geo.own) return;
+  const cache = S.figsBy || (S.figsBy = new Map());
+  const stateOwners = (r.c.owners || [S.index]).filter(o => o >= 0).map(owner => {
+    if (wantFigs && !cache.has(owner)) cache.set(owner, populationStateFigures(S.date, owner, popLayer));
+    return {owner, figs: wantFigs ? cache.get(owner) : null};
+  });
+  if (!stateOwners.length) return;
+  const occ = atlOccupancy(Math.ceil(r.x + r.w) + 2, Math.ceil(r.y + r.h) + 2, Math.max(2, Math.round(3 * k / 3.2)));
+  occ.mark(r.x, r.y, r.x + r.w, r.y + sh);
+  g.save();
+  g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip();
+  try { atlLetter(g, geo, S, {k, small: true, onlyStates: true, stateOwners, figFallback: true, pointFigs: true, Fmin: 5.6 * k, Fcap: 12 * k, pointF: 6.6 * k}, occ, null); }
+  finally { g.restore(); }
+}
 function atlDrawInset(g, r, S, k) {
   const bx = r.c.box, bw = bx.x1 - bx.x0 + 1, bh = bx.y1 - bx.y0 + 1;
   const width = Math.max(bw * 1.5, bh * 1.5 * POP_INSET_ASPECT, MAP.w * .007), height = width / POP_INSET_ASPECT;
   const view = {x0: (bx.x0 + bx.x1) / 2 - width / 2, y0: (bx.y0 + bx.y1) / 2 - height / 2, width, height};
   g.save();
   g.shadowColor = ATL_WEB ? 'rgba(60,64,67,.4)' : 'rgba(40,28,16,.4)'; g.shadowBlur = 8 * k; g.fillStyle = atlCss(ATL_SEA); g.fillRect(r.x, r.y, r.w, r.h); g.restore();
-  atlGround(g, {x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h)}, view, S, {k, u: .62, keepRocks: true});
+  const geoIn = atlGround(g, {x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h)}, view, S, {k, u: .62, keepRocks: true});
   const sh = 15 * k;
+  atlInsetLetters(g, r, S, k, geoIn, sh);
   if (ATL_WEB) {
     g.fillStyle = 'rgba(255,255,255,.94)'; g.fillRect(r.x, r.y, r.w, sh);
     g.font = atlFace('500 {}px ' + ATL_SERIF, 10 * k); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#3c4043';
@@ -356,7 +375,8 @@ function atlKeyItems(S, sub, cityNames, rails, geo) {
 }
 
 
-/* The plate as a canvas, `k` device pixels to a CSS pixel of its 1000-pixel-wide layout: 3.2 is a 3400-pixel picture, 8 an 8300-pixel one. */
+/* The plate as a canvas, `k` device pixels to a CSS pixel of its 1000-pixel-wide layout: 3.2 is a 3400-pixel picture, 8 an 8500-pixel one,
+   13 a 14000-pixel one (atlasExportEncoded picks the size). */
 async function atlasExportDraw(k = 3.2) {
   const web = typeof popWebMap !== 'undefined' && !!popWebMap;
   atlUseLook(web);
@@ -539,14 +559,32 @@ async function atlasPlateDraw(k, web) {
   return out;
 }
 
+/* How large the plate may be drawn: the biggest picture that stays well inside what a browser keeps in one canvas (Chrome stops at
+   268 million pixels and 32,767 on a side; this keeps under 200 million and 16,000). How tall the page is depends on the map and on
+   what goes under it (key, vote panel, windows), so the plate is drawn once, small, to learn its shape. */
+const ATL_MAXPX = 200e6, ATL_MAXSIDE = 16000, ATL_KMAX = 16;
+async function atlasExportTop() {
+  let top = 8;
+  try {
+    const small = await atlasExportDraw(1);
+    const w = small.width, h = small.height;
+    small.width = small.height = 1;
+    top = Math.min(ATL_KMAX, Math.sqrt(ATL_MAXPX / (w * h)), ATL_MAXSIDE / Math.max(w, h)) * .98;
+  } catch (e) { console.warn('plate size probe failed, using the old size', e); }
+  return Math.max(3.2, Math.floor(top * 10) / 10);
+}
+
 /* The plate at the largest size this browser will draw and save. A canvas too large for the machine fails in one of two places,
    in the drawing or in the PNG made from it, so each size is tried through to the file, from the largest down. */
 async function atlasExportEncoded() {
   let last = null;
-  for (const k of [8, 6, 4.5, 3.2]) {
+  const top = await atlasExportTop();
+  const ladder = [top, top * .75, 8, 6, 4.5, 3.2].filter((k, i, a) => k <= top + 1e-9 && k >= 3.2 - 1e-9 && a.findIndex(j => Math.abs(j - k) < k * .08) === i);
+  for (const k of ladder) {
     let cv = null;
     try {
       cv = await atlasExportDraw(k);
+      if (cv.width * cv.height > 240e6 && k > 3.2) { last = new Error('the plate came out too large (' + cv.width + ' x ' + cv.height + ')'); cv = null; continue; }
       const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
       if (blob && blob.size > 0) return {toBlob: cb => cb(blob), k, width: cv.width, height: cv.height, __atlas: cv.__atlas};
       last = new Error('the browser could not save a ' + cv.width + ' x ' + cv.height + ' picture');

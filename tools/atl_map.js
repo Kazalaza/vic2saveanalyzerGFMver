@@ -80,12 +80,13 @@ function atlGround(ctx, area, frame, S, o) {
   let st = 1;
   const count = frame.width * frame.height;
   if (count > 5e7) st = Math.ceil(Math.sqrt(count / 5e7));       // the whole map is 12e6: only a far larger one is ever thinned
+  if (o.st) st = Math.max(st, o.st);                             // a picture much smaller than the map needs no more than a cell to a pixel
   const margin = Math.ceil(36 * ku / s) + 3 * st;
   const c = atlCrop(frame, margin, st);
   // what is too small to draw is a size in picture pixels, so a larger picture keeps smaller ponds and islands
   atlTidy(c, Math.max(5, Math.pow(14.4 / s, 2) / (st * st)), o.keepRocks ? 0 : Math.max(2, Math.pow(7.4 / s, 2) / (st * st)));
   const arcs = atlArcs(c);
-  const passes = Math.max(2, Math.min(40, Math.round(1.2 * s * st + 1)));
+  const passes = Math.max(2, Math.min(40, Math.round((1.2 * s * st + 1) * (o.smooth || 1))));
   for (const a of arcs) a.pts = atlSmooth(a.pts, a.closed, passes);
 
   // who owns what, by label
@@ -171,7 +172,7 @@ function atlGround(ctx, area, frame, S, o) {
     ctx.clip(atlRings(rg), 'evenodd');
     ctx.strokeStyle = atlCss(rgb);
     const path = atlLines(ls);
-    for (const [wd, al] of wide) { ctx.globalAlpha = Math.min(1, al * (lead ? 1.5 : 1)); ctx.lineWidth = lw(wd * ku * (lead ? 1.2 : 1)); ctx.stroke(path); }
+    for (const [wd, al] of wide) { ctx.globalAlpha = Math.min(1, al * (lead ? 1.5 : 1)); ctx.lineWidth = lw(wd * ku * (lead ? 1.2 : 1) * (o.ribbonK || 1)); ctx.stroke(path); }
     ctx.restore();
   }
   ctx.globalAlpha = 1;
@@ -608,7 +609,7 @@ function atlLetter(ctx, geo, S, o, occ, figs) {
     return (gx < 0 || gy < 0 || gx >= c.w || gy >= c.h) ? -1 : G[gy * c.w + gx];
   };
   /* the room inside a piece (the pixels `inside` accepts, around the piece's own points) */
-  const roomOf = (p, G, inside) => {
+  const roomOf = (p, G, inside, wcx) => {
     let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
     for (let i = 0; i < p.xs.length; i++) {
       if (p.xs[i] < bx0) bx0 = p.xs[i]; if (p.xs[i] > bx1) bx1 = p.xs[i];
@@ -616,58 +617,96 @@ function atlLetter(ctx, geo, S, o, occ, figs) {
     }
     if (!(bx1 >= bx0)) return null;
     const pad = (step + 2) * c.st * s + 3 * wc;
-    return atlRoom((x, y) => inside(cellOf(G, x, y)), bx0 - pad, by0 - pad, bx1 + pad, by1 + pad, wc, clip);
+    return atlRoom((x, y) => inside(cellOf(G, x, y)), bx0 - pad, by0 - pad, bx1 + pad, by1 + pad, wcx || wc, clip);
   };
   const trs = a => ATL_WEB ? a.map(v => Math.round(v * 750) / 1000) : a;
   const flat = [0, 6, -6, 13, -13, 21, -21, 30, -30, 42, -42, 56, -56, 72, -72, -90];
   const nationKey = l => l > 0 && own[l] === S.index ? 1 : -1;
-  const common = {angles: flat, bows: [0], tiltW: .55, bowW: 1, trW: .06, occ, soft: o.soft};
+  const common = {angles: o.world ? flat.slice(0, 9) : flat, bows: [0], tiltW: .55, bowW: 1, trW: .06, occ, soft: o.soft, cands: o.world ? 450 : 0};
 
   // 1. states: the name along the state, the figure of a layer under it. A name is written only when the State names switch is on;
-  //    the figure of the layer shown stays whenever there is one.
-  {
+  //    the figure of the layer shown stays whenever there is one. The windows of the plate ask for the states of the subjects too
+  //    (o.stateOwners), and for the figure alone where the name does not fit (o.figFallback).
+  for (const {owner: sOwner, figs: sFigs} of (o.stateOwners || [{owner: S.index, figs}])) {
     const ids = new Map();
     const regions = new Int32Array(own.length).fill(-1);
     for (let l = 1; l < own.length; l++) {
-      if (own[l] !== S.index) continue;
+      if (own[l] !== sOwner) continue;
       const r = populationRegionOf(l);
       if (!ids.has(r)) ids.set(r, ids.size);
       regions[l] = ids.get(r);
     }
+    if (!ids.size) continue;
     const names = [...ids.keys()];
-    const pieces = atlPieces2(geo, c.L, l => l > 0 ? regions[l] : -1, step).filter(p => p.xs.length >= 12);
+    const pieces = atlPieces2(geo, c.L, l => l > 0 ? regions[l] : -1, step).filter(p => p.xs.length >= (o.small ? 6 : 12));
     const bestOf = new Map();
     for (const p of pieces) { const b = bestOf.get(p.key); if (!b || p.count > b.count) bestOf.set(p.key, p); }
     const order = [...bestOf.values()].sort((a, b) => b.count - a.count);
     for (const p of order) {
       const reg = names[p.key];
-      const nm = popShowStates ? (populationRegionName(reg) || '').toUpperCase() : '';
-      const fig = figs ? figs.get(reg) : null;
-      const lines = (nm ? 1 : 0) + (fig ? 1 : 0);
-      if (!lines) continue;
+      const nm0 = popShowStates ? (populationRegionName(reg) || '').toUpperCase() : '';
+      const fig = sFigs ? sFigs.get(reg) : null;
+      if (!nm0 && !fig) continue;
       const room = roomOf(p, c.L, l => l > 0 && regions[l] === p.key);
-      const st = atlTx('state'), figSt = atlTx('figure');
-      const emOf = tr => Math.max(nm ? atlTextEm(ctx, nm, st.tpl, tr) : 0, fig ? atlTextEm(ctx, fig, nm ? figSt.tpl : st.tpl, .04) * (nm ? .86 : 1) : 0);
-      const res = atlPlaceName(room, {...common, text: emOf, trs: trs([.16, .06, 0]), Fcap: 24 * k, Fmin: 7.4 * k, half: lines === 2 ? 1.08 : .62, lines, tiltW: .7});
-      if (!res) continue;
-      const F = res.F, sh = res.line;
-      st.tr = res.tr;
-      if (nm && fig) {
-        const lenN = atlTextEm(ctx, nm, st.tpl, st.tr) * F, lenF = atlTextEm(ctx, fig, figSt.tpl, figSt.tr) * F * .86, half = Math.max(lenN, lenF) / 2;
-        atlDrawSpine(ctx, sh, {F, t0: -lenN / 2, t1: lenN / 2}, nm, st, -F * .42);
-        atlDrawSpine(ctx, sh, {F: F * .86, t0: -lenF / 2, t1: lenF / 2}, fig, figSt, F * .6);
-        atlMarkSpine(sh, {t0: -half, t1: half}, occ, 2, F);
-      } else {
-        const text = nm || fig;
-        atlDrawSpine(ctx, sh, {F, t0: -res.L / 2, t1: res.L / 2}, text, st, 0);
-        atlMarkSpine(sh, {t0: -res.L / 2, t1: res.L / 2}, occ, 1, F);
+      let done = false;
+      for (const nm of nm0 && fig && o.figFallback ? [nm0, ''] : [nm0]) {
+        const lines = (nm ? 1 : 0) + (fig ? 1 : 0);
+        if (!lines) continue;
+        const st = atlTx('state'), figSt = atlTx('figure');
+        const emOf = tr => Math.max(nm ? atlTextEm(ctx, nm, st.tpl, tr) : 0, fig ? atlTextEm(ctx, fig, nm ? figSt.tpl : st.tpl, .04) * (nm ? .86 : 1) : 0);
+        const res = atlPlaceName(room, {...common, text: emOf, trs: trs([.16, .06, 0]), Fcap: o.Fcap || 24 * k, Fmin: o.Fmin || 7.4 * k, half: lines === 2 ? 1.08 : .62, lines, tiltW: .7});
+        if (!res) continue;
+        const F = res.F, sh = res.line;
+        st.tr = res.tr;
+        if (nm && fig) {
+          const lenN = atlTextEm(ctx, nm, st.tpl, st.tr) * F, lenF = atlTextEm(ctx, fig, figSt.tpl, figSt.tr) * F * .86, half = Math.max(lenN, lenF) / 2;
+          atlDrawSpine(ctx, sh, {F, t0: -lenN / 2, t1: lenN / 2}, nm, st, -F * .42);
+          atlDrawSpine(ctx, sh, {F: F * .86, t0: -lenF / 2, t1: lenF / 2}, fig, figSt, F * .6);
+          atlMarkSpine(sh, {t0: -half, t1: half}, occ, 2, F);
+        } else {
+          const text = nm || fig;
+          atlDrawSpine(ctx, sh, {F, t0: -res.L / 2, t1: res.L / 2}, text, st, 0);
+          atlMarkSpine(sh, {t0: -res.L / 2, t1: res.L / 2}, occ, 1, F);
+        }
+        placed.push({kind: 'state', text: nm || fig, fig: !!fig, owner: sOwner, F: F / k, deg: res.deg});
+        done = true;
+        break;
       }
-      placed.push({kind: 'state', text: nm || fig, F: F / k, deg: res.deg});
+      // a state too small for its figure (in a window, where the land is far from the scale of the main map): the figure is set
+      // beside the state's middle instead, over the neighbouring land if need be, wherever nothing else has been written
+      if (!done && fig && o.pointFigs) {
+        let mx = 0, my = 0;
+        for (let i = 0; i < p.xs.length; i++) { mx += p.xs[i]; my += p.ys[i]; }
+        mx /= p.xs.length; my /= p.xs.length;
+        let cx = mx, cy = my, bd = Infinity;
+        for (let i = 0; i < p.xs.length; i++) { const d = (p.xs[i] - mx) ** 2 + (p.ys[i] - my) ** 2; if (d < bd) { bd = d; cx = p.xs[i]; cy = p.ys[i]; } }
+        const st = atlTx('figure'), F = o.pointF || 6.6 * k, len = atlTextEm(ctx, fig, st.tpl, st.tr) * F;
+        const dx = len / 2 + F * .3, dy = F * 1.05;
+        let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+        for (let i = 0; i < p.xs.length; i++) { bx0 = Math.min(bx0, p.xs[i]); bx1 = Math.max(bx1, p.xs[i]); by0 = Math.min(by0, p.ys[i]); by1 = Math.max(by1, p.ys[i]); }
+        // a state smaller than its figure keeps its own colour visible: the figure goes at its side, not on top of it
+        const tiny = bx1 - bx0 < len * .7 || by1 - by0 < F * 1.1;
+        const mxc = (bx0 + bx1) / 2, myc = (by0 + by1) / 2, sx = (bx1 - bx0) / 2 + len / 2 + F * .3, sy = (by1 - by0) / 2 + F * .75;
+        const tries = tiny
+          ? [[mxc + sx - cx, myc - F * .2 - cy], [mxc - sx - cx, myc - F * .2 - cy], [mxc - cx, myc - sy - cy], [mxc - cx, myc + sy - cy], [mxc + sx - cx, myc + F * .9 - cy], [mxc - sx - cx, myc + F * .9 - cy]]
+          : [[0, 0], [0, -dy], [0, dy], [dx, 0], [-dx, 0], [dx, -dy], [-dx, dy], [dx, dy], [-dx, -dy]];
+        for (const [ox, oy] of tries) {
+          const x = cx + ox, y = cy + oy;
+          if (x - len / 2 < clip[0] || x + len / 2 > clip[2] || y - F * .6 < clip[1] || y + F * .6 > clip[3]) continue;
+          if (occ.hit(x - len / 2 - F * .15, y - F * .62, x + len / 2 + F * .15, y + F * .62)) continue;
+          const sh = {at: (t, off) => [x + t, y + (off || 0)]};
+          atlDrawSpine(ctx, sh, {F, t0: -len / 2, t1: len / 2}, fig, st, 0);
+          atlMarkSpine(sh, {t0: -len / 2, t1: len / 2}, occ, 1, F);
+          placed.push({kind: 'state', text: fig, fig: true, owner: sOwner, F: F / k, deg: 0, point: true});
+          break;
+        }
+      }
     }
   }
+  if (o.onlyStates) return placed;
 
   // 2. the country itself, spaced across its biggest piece (only with the Country name switch on)
-  if (popShowCountryName) {
+  if (popShowCountryName && !o.world) {
     const pieces = atlPieces2(geo, c.L, l => nationKey(l), step).filter(p => p.xs.length >= 20);
     pieces.sort((a, b) => b.count - a.count);
     const p = pieces[0];
@@ -689,7 +728,7 @@ function atlLetter(ctx, geo, S, o, occ, figs) {
   if (mapShowNames) {
     const areaPx = c.w * c.h;
     const pieces = atlPieces2(geo, c.L, l => l > 0 && own[l] >= 0 && own[l] !== S.index ? own[l] : -1, step)
-      .filter(p => p.xs.length >= 30 && p.count > areaPx * .0035);
+      .filter(p => p.xs.length >= 30 && p.count > areaPx * (o.nameArea || .0035));
     const bestOf = new Map();
     for (const p of pieces) { const b = bestOf.get(p.key); if (!b || p.count > b.count) bestOf.set(p.key, p); }
     for (const p of [...bestOf.values()].sort((a, b) => b.count - a.count)) {
@@ -699,12 +738,26 @@ function atlLetter(ctx, geo, S, o, occ, figs) {
       const sub = S.subj.has(p.key);
       const st = atlTx('neighbour', sub);
       const room = roomOf(p, c.L, l => l > 0 && own[l] === p.key);
-      const res = atlPlaceName(room, {...common, text: tr => atlTextEm(ctx, text, st.tpl, tr), trs: trs([.26, .12, 0]), Fcap: 30 * k, Fmin: 7 * k, half: .6, bows: [0, .04, -.04], bowW: 1});
-      if (!res) continue;
-      st.tr = res.tr;
-      atlDrawSpine(ctx, res.line, {F: res.F, t0: -res.L / 2, t1: res.L / 2}, text, st, 0);
-      atlMarkSpine(res.line, {t0: -res.L / 2, t1: res.L / 2}, occ, 1, res.F);
-      placed.push({kind: 'neighbour', text, F: res.F / k, deg: res.deg});
+      // on a map of the whole world a country's name carries its figure for the layer shown, when there is room for both
+      const cfig = o.countryFigs ? o.countryFigs.get(p.key) : null;
+      for (const fg of cfig ? [cfig, null] : [null]) {
+        const figSt = atlTx('figure');
+        const emOf = tr => Math.max(atlTextEm(ctx, text, st.tpl, tr), fg ? atlTextEm(ctx, fg, figSt.tpl, .04) * .86 : 0);
+        const res = atlPlaceName(room, {...common, text: emOf, trs: trs([.26, .12, 0]), Fcap: o.nCap || 30 * k, Fmin: o.nMin || 7 * k, half: fg ? 1.08 : .6, lines: fg ? 2 : 1, bows: [0, .04, -.04], bowW: 1});
+        if (!res) continue;
+        st.tr = res.tr;
+        if (fg) {
+          const F = res.F, lenN = atlTextEm(ctx, text, st.tpl, st.tr) * F, lenF = atlTextEm(ctx, fg, figSt.tpl, figSt.tr) * F * .86, half = Math.max(lenN, lenF) / 2;
+          atlDrawSpine(ctx, res.line, {F, t0: -lenN / 2, t1: lenN / 2}, text, st, -F * .42);
+          atlDrawSpine(ctx, res.line, {F: F * .86, t0: -lenF / 2, t1: lenF / 2}, fg, figSt, F * .6);
+          atlMarkSpine(res.line, {t0: -half, t1: half}, occ, 2, F);
+        } else {
+          atlDrawSpine(ctx, res.line, {F: res.F, t0: -res.L / 2, t1: res.L / 2}, text, st, 0);
+          atlMarkSpine(res.line, {t0: -res.L / 2, t1: res.L / 2}, occ, 1, res.F);
+        }
+        placed.push({kind: 'neighbour', text, fig: !!fg, F: res.F / k, deg: res.deg, owner: p.key});
+        break;
+      }
     }
 
   }
@@ -718,12 +771,12 @@ function atlLetter(ctx, geo, S, o, occ, figs) {
     for (const p of sea) { const b = bestSea.get(p.key); if (!b || p.count > b.count) bestSea.set(p.key, p); }
     let seaNamed = 0;
     for (const p of [...bestSea.values()].sort((a, b) => b.count - a.count)) {
-      if (seaNamed >= 9) break;
+      if (seaNamed >= (o.seaMax || 9)) break;
       const name = mapProvinceName(p.key, date);
       if (!name || /^Province\b/.test(name)) continue;
       const st = atlTx('sea');
-      const room = roomOf(p, c.raw, l => l === p.key);
-      const res = atlPlaceName(room, {...common, text: tr => atlTextEm(ctx, name, st.tpl, tr), trs: trs([.2, .1, 0]), Fcap: 17 * k, Fmin: 8 * k, half: .62, bows: [0, .06, -.06, .12, -.12], bowW: .6, tiltW: .3});
+      const room = roomOf(p, c.raw, l => l === p.key, o.seaWc ? wc * o.seaWc : 0);
+      const res = atlPlaceName(room, {...common, text: tr => atlTextEm(ctx, name, st.tpl, tr), trs: trs([.2, .1, 0]), Fcap: o.seaCap || 17 * k, Fmin: 8 * k, half: .62, bows: [0, .06, -.06, .12, -.12], bowW: .6, tiltW: .3});
       if (!res) continue;
       st.tr = res.tr;
       atlDrawSpine(ctx, res.line, {F: res.F, t0: -res.L / 2, t1: res.L / 2}, name, st, 0);

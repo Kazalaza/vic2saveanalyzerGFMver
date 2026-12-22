@@ -94,6 +94,6 @@ T = once(T, "else if(id==='popvote')popShowVote=now;", "else if(id==='popvote')p
 T = once(T, "let popShowCities=popSwitch('popcities','popCities',false);", "let popShowCities=popSwitch('popcities','popCities',true);")
 T = once(T, "let popShowVote=popSwitch('popvote','popVote',true);", "let popShowVote=popSwitch('popvote','popVote',true);\nlet popShowRails=popSwitch('poprails','popRails',true);\nlet popShowProvs=popSwitch('popprovs','popProvs',true);\nlet popWebMap=popSwitch('popweb','popWeb',false);")
 # 14. the plate is large: say so on the button
-T = once(T, 'Save this view as an atlas plate (PNG): the country', 'Save this view as a large atlas plate (PNG, about 8,500 pixels wide, or the largest the browser can make): the country')
+T = once(T, 'Save this view as an atlas plate (PNG): the country', 'Save this view as a large atlas plate (PNG, up to about 16,000 pixels wide, as large as the browser can make): the country')
 open(P, 'w', encoding='utf8').write(T)
 print('patched', len(T), 'tabs:', [t[0] for t in tabs])
