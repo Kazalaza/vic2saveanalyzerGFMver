@@ -368,6 +368,10 @@ pub struct Country {
     pub goods_pool: Vec<(String, f64)>,
     /// `actual_sold_domestic`: what the country's own people and factories bought at home.
     pub goods_sold: Vec<(String, f64)>,
+    /// `domestic_demand_pool`: what the country's people and factories ask for, per good.
+    pub goods_demand: Vec<(String, f64)>,
+    /// The nations this one holds in its sphere: its relation blocks with `level=5`.
+    pub sphere: Vec<String>,
     pub invention_ids: Vec<i64>,
     pub mobilizing: i64,
     pub states: i64,
@@ -622,6 +626,11 @@ fn bare_values<'v, 'a>(block: &'v Value<'a>) -> &'v [Value<'a>] {
     }
 }
 
+/// A key that is another country's tag: a letter and two more letters or digits, all capitals.
+pub fn is_tag(k: &[u8]) -> bool {
+    k.len() == 3 && k[0].is_ascii_uppercase() && k.iter().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+}
+
 /// One country block: the save's bytes from `at` to `stop`.
 pub fn read_country(bytes: &[u8], at: usize, stop: usize, tag: &str,
                     tables: &Tables) -> Country {
@@ -770,6 +779,28 @@ pub fn read_country(bytes: &[u8], at: usize, stop: usize, tag: &str,
                                 out.goods_sold.push((latin1(g), n));
                             }
                         }
+                    }
+                }
+            }
+            b"domestic_demand_pool" => {
+                if let Value::Dict(d) = parse_block(&mut tok, &[]) {
+                    for (g, v) in &d.pairs {
+                        if g.first() == Some(&b'_') {
+                            continue;
+                        }
+                        if let Value::Text(s) = v {
+                            let n = to_float(s);
+                            if n > 0.0 {
+                                out.goods_demand.push((latin1(g), n));
+                            }
+                        }
+                    }
+                }
+            }
+            k if is_tag(k) => {
+                if let Value::Dict(d) = parse_block(&mut tok, &[]) {
+                    if d.text(b"level") == Some(&b"5"[..]) {
+                        out.sphere.push(latin1(k));
                     }
                 }
             }

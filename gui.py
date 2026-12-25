@@ -29,11 +29,12 @@ from tkinter import filedialog, messagebox, ttk
 import readfolder
 import settings
 import vic2_analyzer
+import viewer
 from run import RunError
 # `human_size` lives in `keeper`, which is the lower of the two and imports
 # nothing but the standard library, so taking it from there costs this
 # module nothing and keeps one definition of how a byte count is said.
-from keeper import human_size, open_with_system
+from keeper import human_size
 
 APP = "Victoria 2 Save Analyzer"
 AUTO = "(work it out from the saves)"
@@ -740,18 +741,18 @@ class App:
 
     def show_report(self, path):
         """
-        Hand the report to whatever opens .html here. Once.
+        Open the report, in a window of its own where there can be one. Once.
 
         `os.startfile` exists only on Windows, and the fallback behind it was
         `cmd /c start`, which is Windows too -- so on Linux and macOS the
         report was built, announced in the log, and never opened.
-        `keeper.open_with_system` makes the choice for every window.
+        `viewer.open_report` makes the choice for every window.
         """
         if self.opened or not os.path.isfile(path):
             return
         self.opened = True
         try:
-            open_with_system(path)
+            viewer.open_report(path)
         except Exception:
             self.log_queue.put(f"\nCould not open {path} — open it yourself.\n")
 
@@ -806,6 +807,9 @@ def main():
     # instead of waiting for a save to read -- once per core, forever.
     import multiprocessing
     multiprocessing.freeze_support()
+
+    if len(sys.argv) == 3 and sys.argv[1] == viewer.FLAG:
+        return viewer.show(sys.argv[2])
 
     if len(sys.argv) > 1:
         # Handed arguments, the executable is the command line it was built

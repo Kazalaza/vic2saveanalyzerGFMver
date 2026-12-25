@@ -470,6 +470,22 @@ fn read_country(text_: &[u8], at: usize, tag: &str, tables: &Tables) -> Result<C
                                 .map(|(g, v)| (text(g), to_float(Some(v), 0.0))).collect();
                         }
                     }
+                    b"domestic_demand_pool" => {
+                        let block = parse_block(&mut sub, &[]);
+                        if let V::Dict(_) = block {
+                            out.goods_demand = pairs(&block).iter()
+                                .filter(|(g, v)| g.first() != Some(&b'_') && to_float(Some(v), 0.0) > 0.0)
+                                .map(|(g, v)| (text(g), to_float(Some(v), 0.0))).collect();
+                        }
+                    }
+                    k if crate::country::is_tag(k) => {
+                        let block = parse_block(&mut sub, &[]);
+                        if let V::Dict(_) = block {
+                            if pairs(&block).iter().any(|(k, v)| &k[..] == b"level" && to_float(Some(v), 0.0) == 5.0) {
+                                out.sphere.push(text(k));
+                            }
+                        }
+                    }
                     b"domestic_supply_pool" => {
                         let block = parse_block(&mut sub, &[]);
                         if let V::Dict(_) = block {

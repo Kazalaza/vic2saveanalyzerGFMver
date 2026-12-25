@@ -814,7 +814,7 @@ cargo build --release --manifest-path scanner/Cargo.toml
 python build_exe.py
 ```
 
-Needs PyInstaller (`pip install pyinstaller`). Writes
+Needs PyInstaller and pywebview (`pip install pyinstaller pywebview`). Writes
 `dist/vic2saveanalyzer.exe`, about 13 MB, no Python needed on the machine that
 runs it.
 
@@ -824,6 +824,7 @@ runs it.
 |---|---|
 | `app.py` | The executable: the window, or the command line when given arguments |
 | `gui.py` | The window: the folder pickers and the log box |
+| `viewer.py` | The report in its own window (Windows, WebView2); the browser otherwise |
 | `keeper.py`, `keeper_gui.py` | Keeping every autosave, and its tab |
 | `publish.py`, `settings.py` | Sharing a report, and what the window remembers |
 | `vic2_analyzer.py` | The command line: hands the run to the scanner and relays what it says |

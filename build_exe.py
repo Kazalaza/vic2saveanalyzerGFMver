@@ -109,6 +109,12 @@ def build():
               file=sys.stderr)
         return 1
     write_icon()
+    try:
+        import webview  # noqa: F401
+    except ImportError:
+        print("A release needs pywebview for the report window: "
+              "pip install pywebview", file=sys.stderr)
+        return 1
     # These are imported inside functions rather than at the top of the file, so
     # they are named here in case the bundler's scan ever stops following them.
     carried = ["vic2_analyzer", "run", "fastscan", "readfolder",
@@ -118,7 +124,10 @@ def build():
                # what the keeper reads off a save's head, and what the window
                # asks before a run: which folder is a game, which holds
                # campaigns -- reached only from inside functions
-               "savehead", "dates", "mod_reader", "cross"]
+               "savehead", "dates", "mod_reader", "cross",
+               # the report's own window, and its Windows backend
+               "viewer", "webview.platforms.winforms",
+               "webview.platforms.edgechromium", "clr"]
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
            "--onefile", "--windowed", "--name", NAME, "--icon", ICON,
            "--distpath", os.path.join(HERE, "dist"),

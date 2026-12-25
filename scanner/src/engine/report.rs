@@ -988,6 +988,72 @@ fn industry(parsed: &[Kept1]) -> String {
             list(&goods), list(&buildings), list(&kinds), list(&owners), check, rgo, plants, jobs)
 }
 
+/// The payload's `trade` section: for every save and nation, whether it is civilized, its sphere of
+/// influence, and per good what it made, asked for and sold at home. `null` when no save held any.
+///
+/// `goods` names the goods once; a row is [tag, civilized, [sphere tags], [good, made, asked, sold, ...]]
+/// with the amounts in hundredths of a unit.
+fn trade(parsed: &[Kept1]) -> String {
+    let mut goods: Vec<Sym> = Vec::new();
+    let mut rows = String::new();
+    let mut n_dates = 0;
+    for k in parsed {
+        let meta = &k.meta;
+        if !meta.politics.iter().any(|p| !p.trade.is_empty()) {
+            continue;
+        }
+        if n_dates > 0 { rows.push(','); }
+        n_dates += 1;
+        push_json_str(&mut rows, &meta.date);
+        rows.push_str(":[");
+        let mut first = true;
+        for p in &meta.politics {
+            if p.trade.is_empty() && p.sphere.is_empty() {
+                continue;
+            }
+            if !first { rows.push(','); }
+            first = false;
+            rows.push('[');
+            push_json_str(&mut rows, names::text(p.tag));
+            rows.push(',');
+            push_int(&mut rows, p.civilized);
+            rows.push_str(",[");
+            for (j, s) in p.sphere.iter().enumerate() {
+                if j > 0 { rows.push(','); }
+                push_json_str(&mut rows, names::text(*s));
+            }
+            rows.push_str("],[");
+            for (j, (good, made, asked, sold)) in p.trade.iter().enumerate() {
+                if j > 0 { rows.push(','); }
+                let at = match goods.iter().position(|x| x == good) {
+                    Some(i) => i,
+                    None => {
+                        goods.push(*good);
+                        goods.len() - 1
+                    }
+                };
+                push_int(&mut rows, at as i64);
+                for v in [made, asked, sold] {
+                    rows.push(',');
+                    push_int(&mut rows, (v * 100.0).round() as i64);
+                }
+            }
+            rows.push_str("]]");
+        }
+        rows.push(']');
+    }
+    if n_dates == 0 {
+        return String::from("null");
+    }
+    let mut list = String::from("[");
+    for (i, g) in goods.iter().enumerate() {
+        if i > 0 { list.push(','); }
+        push_json_str(&mut list, names::text(*g));
+    }
+    list.push(']');
+    format!("{{\"goods\":{},\"rows\":{{{}}}}}", list, rows)
+}
+
 /// The payload's `politics` section: for every save and every nation with land or people, its voting
 /// laws, the upper house its last election gave it, its ruling party and how many people stand where
 /// the laws put them. `null` when no save held any (a save read by the token walk has none).
@@ -1853,6 +1919,8 @@ fn page(run: &Run, m: &Mod, c: &Campaign, prices: &[PriceRow], snaps: &[SnapRow]
     p.push_str(&industry(&c.parsed));
     p.push_str(",\"politics\":");
     p.push_str(&politics(&c.parsed, m, t));
+    p.push_str(",\"trade\":");
+    p.push_str(&trade(&c.parsed));
     p.push_str(&market);
     p.push_str(",\"growthSpan\":");
     push_json_float(&mut p, t.growth_span);

@@ -1,0 +1,49 @@
+/* ---- the ledger look: what the generated rules do not say ---- */
+.al-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px}
+.al-card{border:1px solid var(--rule);padding:8px 14px 12px}
+.al-bar{display:grid;grid-template-columns:minmax(120px,220px) 1fr 74px;gap:8px;align-items:center;padding:2px 0}
+.al-bar .nation-toggle{justify-content:flex-start;min-width:0;overflow:hidden;white-space:nowrap}
+.al-track{height:11px;display:block}
+.al-track i{display:block;height:100%;background:var(--brass)}
+.al-num{text-align:right;font-variant-numeric:tabular-nums}
+.al-flags{display:flex;flex-wrap:wrap;gap:2px 14px}
+.al-scroll{max-height:420px;overflow:auto}
+.al-wide{overflow-x:auto}
+html.ledger{
+  --ground:#e9dcbc; --ground-deep:#2b190f; --panel:#efe3c8;
+  --rule:#b8913a; --grid:#d8c69c; --ink:#2b1d14; --ink-dim:#6b5440;
+  --brass:#7a1f1f; --minium:#9c2b2b; --gilt-hi:#e0c27a; --gilt-lo:#7e6024; --parchment:#fbf6ea;
+  --sheet-pad:clamp(12px,2.5vw,32px);
+  --bevel-out:inset 0 0 0 1px #b8913a; --bevel-in:inset 0 0 0 1px #7e6024; --bevel-field:inset 0 0 0 1px #a88e62;
+}
+html.ledger .sheet{background:#f3e9d2;border:0;border-left:4px double #b8913a;border-right:4px double #b8913a;box-shadow:0 0 24px rgba(0,0,0,.6) !important;padding:var(--sheet-pad);margin:0 auto;min-height:100vh}
+html.ledger body{font-size:14px;line-height:1.45}
+html.ledger h1,html.ledger h2,html.ledger h3,html.ledger .tb-value,html.ledger .tab,html.ledger .navgroup,html.ledger .military-stat,html.ledger summary,html.ledger th,html.ledger th button{
+  font-family:'Fell SC','Old Standard',Georgia,serif !important}
+html.ledger h2,html.ledger h3{color:#7a1f1f;text-align:center;font-weight:400}
+html.ledger h2::after{content:'\2500\2500\2500\2500  \25C6  \2500\2500\2500\2500';display:block;font-size:11px;color:#b8913a;line-height:1.4}
+html.ledger .titleblock{background:linear-gradient(180deg,#4a2b18,#321c0f);color:#f3e9d2;border:1px solid #b8913a;border-bottom:3px solid #b8913a;padding:8px 14px}
+html.ledger .titleblock .tb-label{color:#c9ac80}
+html.ledger .titleblock .tb-value{color:#e9d5a0;font-size:20px;font-weight:400}
+html.ledger .navgroup{background:#dcc9a3;color:#2b1d14;border:1px solid #7e6024;border-bottom:0;border-radius:4px 4px 0 0 !important;font-size:15px;font-weight:400;padding:5px 18px}
+html.ledger .navgroup[aria-pressed="true"]{background:#7a1f1f;color:#fbf6ea}
+html.ledger .tab{background:#dcc9a3;color:#2b1d14;border:1px solid #a88e62;font-size:14px}
+html.ledger .tab[aria-selected="true"]{background:#fbf6ea;color:#7a1f1f;border-color:#7e6024}
+html.ledger table th{background:#3e2617;color:#f3e9d2}
+html.ledger table th button{color:#f3e9d2 !important;background:transparent !important;box-shadow:none !important;border:0}
+html.ledger table td{border-bottom:1px solid #e2cfa9}
+html.ledger tbody tr:nth-child(even) td{background:#f4ead5}
+html.ledger tbody tr:nth-child(odd) td{background:#fbf6ea}
+html.ledger .nation-toggle span{color:inherit !important}
+html.ledger .military-strength-strip>div{background:linear-gradient(180deg,#fbf6ea,#f0e4c8);border:1px solid #b8913a;box-shadow:inset 0 0 0 3px #fbf6ea,inset 0 0 0 4px #d8bd7a !important;text-align:center;padding:8px 12px}
+html.ledger .al-card{background:#fbf6ea}
+html.ledger .al-track i{background:linear-gradient(180deg,#8b2a2a,#6d1b1b)}
+html.ledger h2,html.ledger .ledger-heading h2{background:none !important;color:#7a1f1f !important;box-shadow:none !important;text-align:center}
+html.ledger thead th,html.ledger table th{background:#3e2617 !important;color:#f3e9d2 !important;box-shadow:none !important}
+html.ledger thead th button,html.ledger table th button{color:#f3e9d2 !important;background:none !important;box-shadow:none !important;border:0 !important}
+html.ledger button.nation-toggle{background:none !important;border:0 !important;box-shadow:none !important;padding:1px 2px;text-align:left}
+html.ledger button.nation-toggle:hover{text-decoration:underline}
+html.ledger td .nation-toggle{white-space:nowrap}
+html.ledger .sheet table thead th,html.ledger .sheet .tablewrap thead th{background:#3e2617 !important;color:#f3e9d2 !important}
+html.ledger #mapworld{color:#6b5440 !important;opacity:1}
+html.ledger .sheet section>h2{font-size:24px}

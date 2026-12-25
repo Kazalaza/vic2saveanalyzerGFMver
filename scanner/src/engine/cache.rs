@@ -33,7 +33,7 @@ use crate::fx::{FxMap, FxSet};
 use crate::pyfmt::Num;
 use std::io::Write;
 
-const MAGIC: &[u8; 8] = b"V2ENGC15";
+const MAGIC: &[u8; 8] = b"V2ENGC16";
 
 pub struct W {
     out: Vec<u8>,
@@ -425,7 +425,7 @@ fn get_stacks(r: &mut R) -> X<Vec<Stack>> {
 }
 
 keep_struct!(Plant { province, kind, level, workers, income, subsidised });
-keep_struct!(Politic { tag, ruling, election, franchise, citizens, composition, system, ballots, active, upper, pops });
+keep_struct!(Politic { tag, ruling, election, franchise, citizens, composition, system, ballots, active, upper, pops, civilized, sphere, trade });
 keep_struct!(Meta { file, date, player, world_pop, province_owner, province_names, state_names, province_layers, province_extra, province_output, province_ideology, great_nations, great_tags,
                     subjects, pacts, province_rgo, plants, jobs, job_ok, job_bad, politics, wars, market });
 

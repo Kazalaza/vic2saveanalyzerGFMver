@@ -113,6 +113,11 @@ pub struct Politic {
     pub upper: Vec<(Sym, f64)>,
     /// People by pop type and culture class (0 primary, 1 accepted, 2 other): (pop type, class, size).
     pub pops: Vec<(Sym, i64, i64)>,
+    pub civilized: i64,
+    /// The nations in this one's sphere of influence.
+    pub sphere: Vec<Sym>,
+    /// Per good: (good, made, asked for, sold at home), for the trade estimate.
+    pub trade: Vec<(Sym, f64, f64, f64)>,
 }
 
 /// What a save says that is not one nation's: the meta dict.
@@ -557,6 +562,16 @@ pub fn build(file: String, date: String, player: String, scan: &Scan, countries:
                         }
                     }
                     pol.active = c.active_parties.clone();
+                    pol.sphere = c.sphere.iter().map(|t| names::intern_str(t)).collect();
+                    let goods = c.goods_supply.iter().chain(&c.goods_demand);
+                    for (good, _) in goods {
+                        let g = names::intern_str(good);
+                        if pol.trade.iter().any(|r| r.0 == g) {
+                            continue;
+                        }
+                        let of = |l: &[(String, f64)]| l.iter().find(|(k, _)| k == good).map_or(0.0, |(_, v)| *v);
+                        pol.trade.push((g, of(&c.goods_supply), of(&c.goods_demand), of(&c.goods_sold)));
+                    }
                     pol.upper = c.upper_house.iter().map(|(k, v)| (names::intern_str(k), *v)).collect();
                 }
             }
@@ -575,6 +590,7 @@ pub fn build(file: String, date: String, player: String, scan: &Scan, countries:
                     }
                 }
             }
+            pol.civilized = (nat.civilized != "no" && !nat.civilized.is_empty()) as i64;
             politics.push(pol);
             live.push(nat);
         }

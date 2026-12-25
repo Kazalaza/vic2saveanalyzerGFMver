@@ -47,6 +47,7 @@ import keeper
 import keeper_gui
 import publish
 import settings
+import viewer
 
 APP = "Victoria 2 campaign tools"
 
@@ -91,6 +92,9 @@ class Tools:
         menu.add_command(label="Publish to GitHub Pages…", command=self.share)
         self.share_button["menu"] = menu
         self.share_button.pack(side="right")
+        self.open_button = ttk.Button(bar, text="Open report",
+                                      command=self.open_report)
+        self.open_button.pack(side="right", padx=(6, 6))
         self.adopt_button = ttk.Button(bar, text="Read the kept saves",
                                        command=self.adopt)
         self.adopt_button.pack(side="right", padx=6)
@@ -98,6 +102,7 @@ class Tools:
         # another tick, and a button that is live before there is anything to
         # do with it is a button somebody will press.
         self.share_button.state(["disabled"])
+        self.open_button.state(["disabled"])
         self.adopt_button.state(["disabled"])
 
         book.pack(side="top", fill="both", expand=True, padx=10, pady=(10, 0))
@@ -127,6 +132,7 @@ class Tools:
         report = self.current_report()
         ready = bool(report)
         self.share_button.state(["!disabled" if ready else "disabled"])
+        self.open_button.state(["!disabled" if ready else "disabled"])
         if self.keeper.worker:
             self.hint.configure(text="Keeping every autosave. %s"
                                      % self.keeper.account())
@@ -137,6 +143,16 @@ class Tools:
         else:
             self.hint.configure(text="")
         self.tick = self.root.after(300, self.watch)
+
+    def open_report(self):
+        """The report again, without reading the saves again."""
+        report = self.current_report()
+        if not report:
+            return
+        try:
+            viewer.open_report(report)
+        except OSError as err:
+            messagebox.showerror(APP, "Could not open %s: %s" % (report, err))
 
     # ------------------------------------------------------------- the link
     def current_report(self):
@@ -354,6 +370,9 @@ def main():
     # instead of reading a save -- once per core, forever.
     import multiprocessing
     multiprocessing.freeze_support()
+
+    if len(sys.argv) == 3 and sys.argv[1] == viewer.FLAG:
+        return viewer.show(sys.argv[2])
 
     if len(sys.argv) > 1:
         # Handed arguments, the executable is the command line it was built
