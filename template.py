@@ -16132,7 +16132,7 @@ async function atlasPlateDraw(k, web) {
 /* How large the plate may be drawn: the biggest picture that stays well inside what a browser keeps in one canvas (Chrome stops at
    268 million pixels and 32,767 on a side; this keeps under 200 million and 16,000). How tall the page is depends on the map and on
    what goes under it (key, vote panel, windows), so the plate is drawn once, small, to learn its shape. */
-const ATL_MAXPX = 200e6, ATL_MAXSIDE = 16000, ATL_KMAX = 16;
+const ATL_MAXPX = 60e6, ATL_MAXSIDE = 16000, ATL_KMAX = 16;
 async function atlasExportTop() {
   let top = 8;
   try {
