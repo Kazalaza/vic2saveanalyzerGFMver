@@ -239,6 +239,7 @@ pub struct Nation {
     pub total_pop: i64,
     pub pop_by_type: OMap<Sym, i64>,
     pub pop_by_culture: OMap<Sym, i64>,
+    pub pop_by_religion: OMap<Sym, i64>,
     pub life_unmet: i64,
     pub starving: i64,
     pub soldiers_noncolonial: i64,
@@ -330,6 +331,9 @@ fn fold_provinces(nat: &mut Nation, n: &crate::province::Nation) {
     }
     for (k, t) in n.pop_by_culture.order.iter().zip(&n.pop_by_culture.total) {
         *nat.pop_by_culture.entry(*k, || 0) += t;
+    }
+    for (k, t) in n.pop_by_religion.order.iter().zip(&n.pop_by_religion.total) {
+        *nat.pop_by_religion.entry(*k, || 0) += t;
     }
     // `_population_rows`: the field replaced, one row a group.
     nat.population_by_state = n.population_order.iter().map(|group| {

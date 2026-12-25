@@ -59,6 +59,7 @@ struct Campaign {
     techs: ByTag<Vec<String>>,
     pops: ByTag<Vec<(Sym, i64)>>,
     cultures: ByTag<Vec<(String, i64, i64)>>,
+    religions: ByTag<Vec<(Sym, i64)>>,
     text: [Vec<String>; 6],
     naval_profiles: Vec<Profile>,
     naval_of: ByTag<usize>,
@@ -101,7 +102,7 @@ fn walk(mut spent: Vec<Spent>) -> Campaign {
 fn walk_tables(spent: Vec<Spent>) -> Campaign {
     let mut c = Campaign {
         rows: Vec::new(), ships: OMap::new(), crews: OMap::new(), brigades: OMap::new(),
-        techs: OMap::new(), pops: OMap::new(), cultures: OMap::new(),
+        techs: OMap::new(), pops: OMap::new(), cultures: OMap::new(), religions: OMap::new(),
         text: Default::default(), naval_profiles: Vec::new(), naval_of: OMap::new(),
         supply: OMap::new(), econ: Vec::new(), parsed: Vec::new(), book: Book::default(),
     };
@@ -115,6 +116,7 @@ fn walk_tables(spent: Vec<Spent>) -> Campaign {
         add_table(&mut c.techs, &date, s.tables.techs);
         add_table(&mut c.pops, &date, s.tables.pops);
         add_table(&mut c.cultures, &date, s.tables.cultures);
+        add_table(&mut c.religions, &date, s.tables.religions);
         for (i, t) in s.text.into_iter().enumerate() {
             c.text[i].push(t);
         }
@@ -2263,6 +2265,8 @@ fn section_tables(run: &Run, c: &Campaign) -> String {
     date_map_i(&mut p, &c.pops);
     p.push_str(",\"popTypes\":");
     str_array(&mut p, types_of(&c.pops).iter());
+    p.push_str(",\"religions\":");
+    date_map_i(&mut p, &c.religions);
     p.push_str(",\"cultures\":");
     obj(&mut p, c.cultures.iter().map(|(k, v)| (k.as_str(), v)), |o, by| {
         obj(o, by.iter().map(|(d, v)| (d.as_str(), v)), |o, v| {

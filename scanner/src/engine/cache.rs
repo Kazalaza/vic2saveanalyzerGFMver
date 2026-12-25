@@ -33,7 +33,7 @@ use crate::fx::{FxMap, FxSet};
 use crate::pyfmt::Num;
 use std::io::Write;
 
-const MAGIC: &[u8; 8] = b"V2ENGC16";
+const MAGIC: &[u8; 8] = b"V2ENGC17";
 
 pub struct W {
     out: Vec<u8>,
@@ -447,7 +447,7 @@ impl Keep for Nation {
         n.navy_techs.put(w); n.factory_count.put(w); n.factory_levels.put(w); n.states.put(w);
         n.provinces.put(w); n.naval_base_levels.put(w); n.max_naval_base.put(w);
         n.ports.put(w); n.fort_levels.put(w); n.railroad_levels.put(w); n.total_pop.put(w);
-        n.pop_by_type.put(w); n.pop_by_culture.put(w); n.life_unmet.put(w); n.starving.put(w);
+        n.pop_by_type.put(w); n.pop_by_culture.put(w); n.pop_by_religion.put(w); n.life_unmet.put(w); n.starving.put(w);
         n.soldiers_noncolonial.put(w); n.pop_noncolonial.put(w);
         n.literacy_noncolonial.put(w); n.goods_supply.put(w); n.mob_excluded_culture.put(w);
         n.literacy_weighted.put(w); n.con_weighted.put(w); n.mil_weighted.put(w);
@@ -480,6 +480,7 @@ impl Keep for Nation {
         n.ports = Keep::get(r)?; n.fort_levels = Keep::get(r)?;
         n.railroad_levels = Keep::get(r)?; n.total_pop = Keep::get(r)?;
         n.pop_by_type = Keep::get(r)?; n.pop_by_culture = Keep::get(r)?;
+        n.pop_by_religion = Keep::get(r)?;
         n.life_unmet = Keep::get(r)?; n.starving = Keep::get(r)?;
         n.soldiers_noncolonial = Keep::get(r)?; n.pop_noncolonial = Keep::get(r)?;
         n.literacy_noncolonial = Keep::get(r)?; n.goods_supply = Keep::get(r)?;

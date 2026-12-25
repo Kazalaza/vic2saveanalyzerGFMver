@@ -574,6 +574,7 @@ pub struct PerNation {
     pub techs: Vec<(String, Vec<String>)>,
     pub pops: Vec<(String, Vec<(Sym, i64)>)>,
     pub cultures: Vec<(String, Vec<(String, i64, i64)>)>,
+    pub religions: Vec<(String, Vec<(Sym, i64)>)>,
 }
 
 /// What survives of a nation for the rest of the run (`KEEP_NATION`).
@@ -824,6 +825,10 @@ pub fn finish(pre: Pre, spec: &Spec, m: &Mod, live: Option<&FxSet<String>>) -> D
         }
         if !largest.is_empty() {
             tables.cultures.push((tag.clone(), largest));
+        }
+        let faiths: Vec<(Sym, i64)> = nat.pop_by_religion.iter().map(|(k, v)| (*k, *v)).collect();
+        if !faiths.is_empty() {
+            tables.religions.push((tag.clone(), faiths));
         }
         let row = Row {
             key: tag.clone(),

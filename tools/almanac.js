@@ -256,17 +256,21 @@ function peoplesAt(date) {
     r.nations.set(tag, {size: n, accepted: !!accepted});
     if (accepted) r.homes++;
   }
+  // Every pop of every faith, minorities included.
+  for (const tag in (DATA.religions || {})) for (const [f, n] of Object.entries(DATA.religions[tag][date] || {})) {
+    const r = at(out.religion, f);
+    r.size += n;
+    r.nations.set(tag, {size: n});
+  }
   if (d) for (const p of sx.provs) {
     const i = p.i, c = W[d.cw[i]], f = W[d.rw[i]];
     if (c && out.culture.has(c)) {
       const r = out.culture.get(c);
       r.provinces.push([p, d.cs[i]]); r.lit += p.lit * p.pop * d.cs[i]; r.litPop += p.pop * d.cs[i];
     }
-    if (f) {                                        // a province only names its largest faith, and its share
-      const r = at(out.religion, f), n = p.pop * d.rs[i];
-      r.size += n; r.provinces.push([p, d.rs[i]]); r.lit += p.lit * n; r.litPop += n;
-      const held = r.nations.get(p.owner) || {size: 0};
-      held.size += n; r.nations.set(p.owner, held);
+    if (f && out.religion.has(f)) {                 // where it is the largest faith, and its share there
+      const r = out.religion.get(f), n = p.pop * d.rs[i];
+      r.provinces.push([p, d.rs[i]]); r.lit += p.lit * n; r.litPop += n;
     }
   }
   return out;
@@ -276,17 +280,17 @@ function peoplesDraw() {
   body.replaceChildren();
   const date = peoples.date, P = peoplesAt(date), view = peoples.view, map = P[view];
   const cult = view === 'culture';
-  const named = k => cult ? cultureName(k) : gameName(k);
+  const named = k => cult ? cultureName(k) : faithName(k);
   body.append(econH('div', {class: 'controls ledger-toolbar'},
     s5Segs([['culture', 'Cultures'], ['religion', 'Religions']], view, v => { peoples.view = v; peoples.pick = ''; peoplesDraw(); }, 'Peoples view')));
-  if (!map.size) { body.append(s5Missing('Nothing to show for this save.', cult ? 'No culture figures.' : 'Religions come from the province data, which this report was built without.')); return; }
+  if (!map.size) { body.append(s5Missing('Nothing to show for this save.', cult ? 'No culture figures.' : 'No religion figures. Re-run the analyzer to build them.')); return; }
   const list = [...map.values()].sort((a, b) => b.size - a.size);
   if (!map.has(peoples.pick)) peoples.pick = list[0].key;
   const all = list.reduce((s, r) => s + r.size, 0);
   const rows = list.map(r => ({key: r.key, name: named(r.key), size: r.size, share: all ? r.size / all * 100 : 0, nations: r.nations.size,
     homes: r.homes, provinces: r.provinces.length, lit: r.litPop ? indLit(r.lit / r.litPop) : null}));
   const cols = [{key: 'name', label: cult ? 'Culture' : 'Religion'}, {key: 'size', label: 'People', num: true, fmt: s5Int},
-    {key: 'share', label: cult ? 'Share of the world' : 'Share of those counted', num: true, fmt: v => s5Pct(v, 2)},
+    {key: 'share', label: cult ? 'Share of the world' : 'Share of the world', num: true, fmt: v => s5Pct(v, 2)},
     {key: 'nations', label: 'Nations where present', num: true, fmt: String}];
   if (cult) cols.push({key: 'homes', label: 'Primary or accepted in', num: true, fmt: String});
   cols.push({key: 'provinces', label: 'Provinces where largest', num: true, fmt: String},
@@ -296,7 +300,6 @@ function peoplesDraw() {
   const st = peoples.sorts[view] || (peoples.sorts[view] = {key: 'size', dir: -1});
   const draw = () => s5Table(th, cols, rows, st, r => { peoples.pick = r.key; peoplesDraw(); }, draw);
   draw();
-  if (!cult) body.insertBefore(s5Note('A report holds each province’s largest faith and its share, so these counts leave out minority faiths inside a province.'), th);
   const one = map.get(peoples.pick);
   const nat = [...one.nations].sort((a, b) => b[1].size - a[1].size);
   const nrows = nat.map(([tag, x]) => ({tag, name: nameOf(tag, date), size: x.size, of: one.size ? x.size / one.size * 100 : 0,
@@ -330,7 +333,7 @@ function provincesDraw() {
     const j = rg && rg.get(p.pid), c = occ.get(p.pid);
     return {name: mapProvinceName(p.pid, date), state: p.g.name, tag: p.owner, nation: nameOf(p.owner, date),
       held: c === undefined ? '' : MAP.tags[c], pop: p.pop, culture: W[d.cw[p.i]] ? cultureName(W[d.cw[p.i]]) : '—',
-      religion: W[d.rw[p.i]] ? gameName(W[d.rw[p.i]]) : '—', lit: indLit(p.lit), good: j ? j.good : '',
+      religion: W[d.rw[p.i]] ? faithName(W[d.rw[p.i]]) : '—', lit: indLit(p.lit), good: j ? j.good : '',
       goodName: j ? gameName(j.good) : '', workers: j ? j.workers : null, made: p.made, rail: p.rail, fort: p.fort};
   });
   const bar = econH('div', {class: 'controls ledger-toolbar'},

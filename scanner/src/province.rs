@@ -97,6 +97,8 @@ pub(crate) struct Nation {
     // took a whole-campaign hash to notice.
     pub(crate) pop_by_type: Counter,
     pub(crate) pop_by_culture: Counter,
+    /// Every pop's own faith, minorities included.
+    pub(crate) pop_by_religion: Counter,
     /// People by pop type and culture together, under the key `type|culture`: who may vote depends on both.
     pub(crate) pop_by_type_culture: Counter,
     pub(crate) population_by_state: FxMap<i64, Population>,
@@ -678,6 +680,9 @@ pub(crate) fn accumulate(
         }
         if let Some(culture) = culture {
             nat.pop_by_culture.add(culture, size);
+            if let Some(religion) = pop.religion.map(names::intern) {
+                nat.pop_by_religion.add(religion, size);
+            }
             if let Some((k, c)) = mob {
                 nat.mobilizable.push((k, c, size, pid));
             } else if candidate && !accepted {
