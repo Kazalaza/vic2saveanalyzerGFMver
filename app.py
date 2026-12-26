@@ -357,6 +357,7 @@ class Tools:
             return
         self.analyzer.stop.set()
         self.keeper.stop.set()
+        self.analyzer.globe.stop()
         try:
             self.root.after_cancel(self.tick)
         except tk.TclError:

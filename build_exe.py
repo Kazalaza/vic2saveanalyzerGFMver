@@ -120,7 +120,7 @@ def build():
     carried = ["vic2_analyzer", "run", "fastscan", "readfolder",
                # the window's two halves, what they remember, and the one
                # thing that leaves the machine, all reached from app.py
-               "gui", "keeper", "keeper_gui", "settings", "publish",
+               "gui", "keeper", "keeper_gui", "settings", "publish", "globeview",
                # what the keeper reads off a save's head, and what the window
                # asks before a run: which folder is a game, which holds
                # campaigns -- reached only from inside functions
@@ -139,6 +139,12 @@ def build():
     # the scanner makes every run, so a release without it makes none.
     cmd += ["--add-binary", "%s%s." % (scanner, os.pathsep)]
     print("carrying the Rust scanner: %s" % scanner)
+    # The globe: its page and engine, and what starts them. `globeview.py`
+    # looks for both where they sit in the source.
+    for part, inside in (("globe3d", "globe3d"),
+                         (os.path.join("java", "GlobeLaunch.class"), "java")):
+        cmd += ["--add-data", "%s%s%s" % (
+            os.path.join(HERE, part), os.pathsep, inside)]
     for junk in ("numpy", "pandas", "matplotlib", "PIL", "scipy", "setuptools",
                  "pip", "pytest", "test"):
         cmd += ["--exclude-module", junk]

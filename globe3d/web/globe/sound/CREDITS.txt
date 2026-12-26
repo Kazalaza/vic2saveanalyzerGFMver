@@ -1,0 +1,99 @@
+The sounds of the place are short loops cut from these recordings on Wikimedia Commons, each excerpted,
+levelled, made to loop seamlessly and re-encoded (Opus). The adapted loops carry the licence of the
+recording they come from; those under CC BY-SA are shared under the same licence.
+
+Far out in space the globe is near silent: a faint, deep hum made by the program itself (no recording).
+
+wind.ogg (high up, and over heights, ice and sand)
+  "Abisko Turiststation at night - Wind and snow" (2022), Fabricio Cardenas. CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:20221229_-_Abisko_Turiststation_at_night_-_Wind_and_snow.wav
+
+waves.ogg (by the sea)
+  "Ocean Waves on a Tropical Beach", Jarrod Stanley. CC0.
+  https://commons.wikimedia.org/wiki/File:Ocean_Waves_on_a_Tropical_Beach.ogg
+
+river.ogg (near running water)
+  "Stream, river water up close" (Freesound 433589), jackthemurray. CC0.
+  https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav
+
+gulls.ogg (on the coasts)
+  "Gull 1" (a herring gull), avphillips (PDSounds). Public domain.
+  https://commons.wikimedia.org/wiki/File:Gull_1.ogg
+
+night.ogg (by night: frogs and crickets)
+  "Nature sounds ambience in a Dordogne pond", Glaneur de sons (Freesound). CC BY 3.0.
+  https://commons.wikimedia.org/wiki/File:Nature_sounds_ambience_in_a_Dordogne_pond.ogg
+
+birds-europe.ogg (Europe, the Mediterranean, Siberia)
+  "Reggelirigók" (morning blackbirds, Hungary), Ödönke. Public domain.
+  https://commons.wikimedia.org/wiki/File:Reggelirig%C3%B3k.ogg
+
+birds-north-america.ogg (North America, temperate South America)
+  "American Robin", G. McGrane. Public domain.
+  https://commons.wikimedia.org/wiki/File:American_Robin.ogg
+
+birds-amazon.ogg (tropical America)
+  "Toucans singing in the Amazonian rainforest, Brazil" (Freesound 404114), Felix Blume. CC0.
+  https://commons.wikimedia.org/wiki/File:404114_felix-blume_toucans-singing-in-the-amazonian-rainforest-brazil.ogg
+
+birds-southeast-asia.ogg (South-East Asia and the islands; the African forest)
+  "Jungle Sound Thailand Phuket", Amada44. CC BY-SA 3.0.
+  https://commons.wikimedia.org/wiki/File:Jungle_Sound_Thailand_Phuket.flac
+
+birds-south-asia.ogg (India and its neighbours)
+  "Dawn calls, Sakleshpur" (2022), Shyamal. CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:Dawn_calls_20220311_062154_sakleshpur.ogg
+
+birds-east-asia.ogg (China, Korea, Japan)
+  "SND 4458a" (a Japanese bush warbler at the Kashihara Shrine), Fg2. Public domain.
+  https://commons.wikimedia.org/wiki/File:SND_4458a.ogg
+
+birds-africa.ogg (Africa)
+  "Royal Natal National Park dawn chorus" (W1CDR0001146 BD3), the British Library. CC BY 4.0.
+  https://commons.wikimedia.org/wiki/File:Royal_Natal_National_Park_dawn_chorus_(W1CDR0001146_BD3).ogg
+
+birds-australia.ogg (Australia)
+  "Bird song, grassy woodlands, central Victoria", billinghurst. CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:Bird_song,_grassy_woodlands,_central_Victoria.ogg
+
+city.ogg (in the towns, by day)
+  "442697-SBssa-Crowd Talking 003" (Freesound, via SoundSnap), CC0. Filtered (the brightness of a modern
+  recording taken off). https://commons.wikimedia.org/wiki/File:442697-SBssa-Crowd_Talking_003.wav
+
+hooves.ogg (horses and carts in the towns' streets)
+  "WWS Horseshoes on stone paved street", Work With Sounds / Torsten Nilsson. CC BY 4.0.
+  https://commons.wikimedia.org/wiki/File:WWS_Horseshoesonstonepavedstreet.ogg
+
+smithy.ogg (a smith at work, now and then, in the towns)
+  "A Local Blacksmith Sound of Hardwork", Dagentle. CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:A_Local_Blacksmith_Sound_of_Hardwork.ogg
+
+chant-latin.ogg (near Catholic and Protestant churches, at the hours of service)
+  "Veni sancte spiritus" (Gregorian chant), Membeth. Public domain.
+  https://commons.wikimedia.org/wiki/File:Veni.sancte.spiritus.ogg
+
+chant-orthodox.ogg (near Orthodox churches)
+  "EG 178,9 Kyrie eleison (orthodox Ukraine)", Aurel von Bismarck. CC BY 4.0.
+  https://commons.wikimedia.org/wiki/File:(Aurel_von_Bismarck)_EG_178,9_Kyrie_eleison_(orthodox_Ukraine).mp3
+
+bells.ogg (church bells, on the hour near churches)
+  "Bells ringing in Tower of Pribyslav", Bazi, edited by Blahma. CC BY-SA 3.0.
+  https://commons.wikimedia.org/wiki/File:Bells_ringing_in_Tower_of_P%C5%99ibyslav.ogg
+
+adhan.ogg (the call to prayer near mosques, at the hours of prayer)
+  "Beautiful adhan", Adam-synagda. CC0.
+  https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+
+cow-1.ogg, cow-2.ogg, cow-3.ogg (cattle, where a province raises them)
+  "Single Cow Moo", MichaeltheFox8621. CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Single_Cow_Moo.ogg
+  "Cow in Antefasy", Gasybeaugosse2020. CC0. https://commons.wikimedia.org/wiki/File:Cow_in_Antefasy.wav
+  "Mudchute cow 1", Secretlondon. CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Mudchute_cow_1.ogg
+
+sheep-field.ogg, sheep-1.ogg (sheep, where a province's wool is raised)
+  "Corner of a sheep field in summer", earthcalling. Public domain.
+  https://commons.wikimedia.org/wiki/File:Corner_of_a_sheep_field_in_summer.ogg
+  "Sheep bleating", earthcalling. Public domain. https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg
+
+elephant-1.ogg (elephants, where they work the timber or yield the ivory)
+  "Elephant voice - trumpeting", தகவலுழவன். CC0.
+  https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg

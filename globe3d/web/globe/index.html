@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Victoria 2 Save Analyzer · Globe</title>
+<link rel="stylesheet" href="css/globe.css">
+<script type="importmap">
+{ "imports": { "three": "./js/vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<button id="ui-show" class="brass" title="Show the interface (H)">Interface</button>
+<div id="labels"></div>
+
+<header id="topbar">
+  <div class="brand">
+    <span class="title">Victoria 2 Save Analyzer</span>
+    <span class="subtitle">· The Globe</span>
+  </div>
+  <div class="ledger" id="ledger">Awaiting a save…</div>
+  <div class="search">
+    <input id="search" type="search" placeholder="Find a nation, province, culture or landmark…" autocomplete="off">
+    <div id="search-results" class="dropdown"></div>
+  </div>
+</header>
+
+<aside id="controls" class="panel">
+  <h2>Interface</h2>
+  <button class="brass wide" id="ui-hide" title="Clear the screen. Press H to bring it back">Hide interface (H)</button>
+  <div id="ui-parts" class="check-list"></div>
+  <h2>Map mode</h2>
+  <div id="modes" class="choice-list"></div>
+  <h2>Map colours</h2>
+  <div class="segmented" id="surface">
+    <button data-overlay="1.25">Strong</button>
+    <button data-overlay="1" class="on">Normal</button>
+    <button data-overlay="0.45">Light</button>
+    <button data-overlay="0">Off</button>
+  </div>
+  <h2>Layers</h2>
+  <div id="layers" class="check-list"></div>
+  <h2>Detail of the ground</h2>
+  <div class="segmented" id="detail">
+    <button data-q="0.55" title="The finest ground, for the strongest graphics cards">Extreme</button>
+    <button data-q="0.75">Ultra</button>
+    <button data-q="1" class="on">High</button>
+    <button data-q="1.35">Balanced</button>
+    <button data-q="1.8">Low</button>
+  </div>
+  <h2>Drawing</h2>
+  <label class="slider" title="How far from the view the towns, their houses, the woods, camps, fleets, fields and landmarks are drawn">Distance <input id="lod-reach" type="range" min="0.25" max="4" step="0.05" value="1"><span class="val" id="lod-reach-v">1.0×</span></label>
+  <label class="slider" title="How far the towns are built house by house (the rest of a town is drawn as its blocks)">Houses <input id="lod-houses" type="range" min="0.25" max="4" step="0.05" value="1"><span class="val" id="lod-houses-v">1.0×</span></label>
+  <label class="slider" title="The share of the screen&apos;s pixels drawn (lower is faster; above 100% the scene is drawn finer than the screen and smoothed)">Resolution <input id="lod-res" type="range" min="0.4" max="1.5" step="0.05" value="1"><span class="val" id="lod-res-v">100%</span></label>
+  <div class="segmented" id="lod-shadows" title="Shadows close to the ground">
+    <button data-s="0">No shadows</button><button data-s="2048">Shadows</button><button data-s="4096" class="on">Fine shadows</button>
+  </div>
+  <label class="check"><input id="lod-meter" type="checkbox"> Frame meter</label>
+  <button class="brass wide" id="open-downloads" title="Fetch the map's tiles ahead of time, to keep them at their best and to work offline">Offline tiles…</button>
+  <h2>Sound</h2>
+  <label class="check"><input id="sound-on" type="checkbox"> Sounds of the place <a class="link small" id="sound-credits" title="Who recorded them">credits</a></label>
+  <label class="slider">Volume <input id="sound-vol" type="range" min="0" max="100" value="60"></label>
+  <h2>Light</h2>
+  <label class="slider">Sun <input id="sun" type="range" min="0" max="360" value="40"></label>
+  <label class="check"><input id="sun-follow" type="checkbox" checked> Light the view (off: the sun of the save's date)</label>
+  <div class="hint">Drag to turn the globe · scroll to zoom · right-drag to turn and tilt · double-click to fly to a place · zoom close to see towns, railways and landmarks</div>
+</aside>
+
+<aside id="info" class="panel hidden">
+  <button class="close" id="info-close" title="Close">×</button>
+  <div id="info-body"></div>
+</aside>
+
+<aside id="downloads" class="panel hidden">
+  <button class="close" id="downloads-close" title="Close">×</button>
+  <h2>Offline tiles</h2>
+  <p class="note">The globe fetches its ground as you look about. Here a whole area can be fetched at once and kept on this computer, so that it is always at its sharpest, and there offline too.</p>
+  <label class="row">Area
+    <select id="dl-scope">
+      <option value="view">What is in view now</option>
+      <option value="towns" selected>Every town of the save, close up</option>
+      <option value="nation">The nation of the selected province</option>
+      <option value="world">The whole world</option>
+    </select>
+  </label>
+  <label class="row">Down to zoom
+    <select id="dl-zoom">
+      <option value="8">8 (about 600 m a pixel)</option>
+      <option value="9">9</option>
+      <option value="10">10 (150 m)</option>
+      <option value="11">11</option>
+      <option value="12">12 (40 m)</option>
+      <option value="13">13</option>
+      <option value="14" selected>14 (10 m, the finest)</option>
+    </select>
+  </label>
+  <div id="dl-estimate" class="note">…</div>
+  <div class="actions"><button class="brass" id="dl-start">Fetch</button><button class="brass" id="dl-stop">Stop</button></div>
+  <div class="bar"><div id="dl-bar"></div></div>
+  <div id="dl-status" class="note"></div>
+  <h2>Kept on this computer</h2>
+  <div id="dl-cache" class="note">…</div>
+  <div class="actions"><button class="brass" id="dl-clean-outdated">Remove outdated tiles</button><button class="brass" id="dl-clean-raw">Remove raw copies</button></div>
+</aside>
+
+<div id="legend" class="panel hidden"></div>
+<div id="mig-key" class="panel hidden"><span class="sw" style="background:#f0b44c"></span>within the nation <span class="sw" style="background:#86d06c"></span>to its colonies <span class="sw" style="background:#5cc0f0"></span>abroad <span class="note">· migrants of the coming month, projected; hover an arc for its POPs</span></div>
+<div id="tooltip" class="hidden"></div>
+<div id="meter" class="hidden"></div>
+<div id="routes-note" class="hidden"></div>
+<div id="credits">Imagery: Sentinel-2 cloudless by EOX (Copernicus Sentinel data 2020) · Elevation: Terrarium tiles (SRTM, GMTED, ETOPO1) · Coasts © OpenStreetMap contributors · Rivers and lakes: EC JRC/Google Global Surface Water · Blue Marble and land cover: NASA</div>
+<div id="zoom">
+  <button id="zoom-in" title="Zoom in">+</button>
+  <button id="zoom-out" title="Zoom out">−</button>
+  <button id="zoom-home" title="Whole globe">◎</button>
+</div>
+<div id="loading"><div class="card"><div class="title">Victoria 2 Save Analyzer</div><div id="loading-text">Preparing the globe…</div><div class="bar"><div id="loading-bar"></div></div></div></div>
+
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>

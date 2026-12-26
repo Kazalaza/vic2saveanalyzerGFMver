@@ -23,9 +23,11 @@ import queue
 import sys
 import threading
 import time
+import webbrowser
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+import globeview
 import readfolder
 import settings
 import vic2_analyzer
@@ -204,6 +206,7 @@ class App:
         # must not open a second copy of it.
         self.opened = False
         self.mod_paths = {}
+        self.globe = globeview.Globe()
         saved = settings.load()
 
         alone = parent is None
@@ -300,6 +303,8 @@ class App:
         self.stop_button = ttk.Button(buttons, text="Stop", command=self.cancel,
                                       state="disabled")
         self.stop_button.pack(side="left", padx=(8, 0))
+        ttk.Button(buttons, text="Globe…", command=self.show_globe).pack(
+            side="left", padx=(8, 0))
         # Shown only while there is something to be through: a bar that sits
         # at nothing is furniture. Packed and unpacked rather than greyed, so
         # the row is the same shape it always was when nothing is running.
@@ -557,11 +562,102 @@ class App:
         self.log_queue.put("\nStopping. Saves already being read will finish "
                            "first; nothing new will be started.\n")
 
+    # ----------------------------------------------------------------- globe
+    def globe_mod(self, save):
+        """
+        The mod the globe should read `save` under: "" for none, None if the
+        person was asked and backed out.
+        """
+        mod = self.mod.get().strip()
+        if len(self.rows) > 1:
+            # The row of the campaign this save is in, where it names a mod.
+            try:
+                import cross
+                here = os.path.normcase(os.path.normpath(save))
+                for name, _path, files in cross.campaigns_in(
+                        self.saves.get().strip()):
+                    if here not in [os.path.normcase(os.path.normpath(f))
+                                    for f in files]:
+                        continue
+                    for row in self.rows:
+                        pick = row["mod"].get()
+                        if row["name"] == name and pick in self.mod_paths:
+                            return self.mod_paths[pick]
+            except Exception:
+                pass
+        kind, _where = mod_kind(mod)
+        if kind == "mod":
+            return mod
+        if kind != "home":
+            return ""
+        chosen = filedialog.askdirectory(
+            title="Which mod was this save played on?",
+            initialdir=os.path.join(self.game.get().strip(), "mod"))
+        return os.path.normpath(chosen) if chosen else None
+
+    def show_globe(self):
+        from mod_reader import is_install
+        game = self.game.get().strip()
+        if not is_install(game):
+            messagebox.showerror(APP, "Point the Victoria 2 folder at where "
+                                      "the game is installed first.")
+            return
+        java = globeview.find_java()
+        if not java and not messagebox.askokcancel(
+                APP, "The globe needs Java, and there is none here.\n\n"
+                     "Download it now? About 50 MB from adoptium.net, once, "
+                     "kept with this program's settings."):
+            return
+        save = filedialog.askopenfilename(
+            title="Which save to put on the globe",
+            initialdir=self.saves.get().strip() or default_saves()
+            or os.path.expanduser("~"),
+            filetypes=[("Victoria 2 saves", "*.v2"), ("All files", "*.*")])
+        if not save:
+            return
+        save = os.path.normpath(save)
+        mod = self.globe_mod(save)
+        if mod is None:
+            return
+        self.say("\nOpening the globe on %s. It opens in your browser; the "
+                 "first time takes a minute or two.\n" % os.path.basename(save))
+
+        def failed():
+            self.log_queue.put("\nThe globe did not start. What Java said is "
+                               "above.\n")
+
+        def ready(url):
+            self.log_queue.put("\nThe globe is at %s for as long as this "
+                               "window stays open.\n" % url)
+            webbrowser.open(url)
+
+        def serve(found):
+            try:
+                self.globe.start(found, save, game, mod, self.log_queue.put,
+                                 ready, failed)
+            except globeview.GlobeError as err:
+                self.log_queue.put("\n%s\n" % err)
+
+        if java:
+            serve(java)
+            return
+
+        def fetch():                  # off the window's thread: it is slow
+            try:
+                found = globeview.fetch_java(self.log_queue.put)
+            except globeview.GlobeError as err:
+                self.log_queue.put("\n%s\n" % err)
+                return
+            self.root.after(0, serve, found)
+
+        threading.Thread(target=fetch, daemon=True).start()
+
     def close(self):
         if self.running and not messagebox.askokcancel(
                 APP, "The analysis is still running. Close anyway?"):
             return
         self.stop.set()
+        self.globe.stop()
         self.root.destroy()
 
     # ------------------------------------------------------------------- run

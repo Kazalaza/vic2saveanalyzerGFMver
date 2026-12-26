@@ -533,6 +533,21 @@ good. Clicking a row in the table above brings that good's producers up here.
 
 ---
 
+## The globe
+
+**Globe…** puts one save on a 3D globe in your browser. It needs Java 17 or
+newer; if there is none it offers to download one (about 50 MB, once). The page
+lives in `globe3d/web/` and can be edited. **H** hides the interface, and the
+*Interface* boxes at the top of the side panel hide one part at a time.
+
+The engine that reads the save for it is
+[The Great Analyzer](https://github.com/factrealidad/thegreatanalyzer)'s (public
+domain, see `globe3d/README.txt`), not this program's reader, so its figures are
+for that one save and may not agree with the report's to the last digit.
+Detailed ground is downloaded as you look at it; without a connection the globe
+is drawn from the coarser maps it carries. It is served only to this computer,
+and stops when the window is closed.
+
 ## Keeping every autosave
 
 Victoria 2 keeps three. It writes `autosave.v2`, shifts the last one to
